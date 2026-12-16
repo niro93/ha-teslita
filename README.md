@@ -19,12 +19,11 @@ Die Integration stellt folgende Daten bereit:
 
 - Batteriestand
 - Reichweite und Kilometerstand (mit Langzeitstatistiken für den Kilometerstand)
-- Reifendrücke (`tpms_bar`)
 - Standort als Geräte-Tracker
 - Bewegungsstatus als Binärsensor
 - Zeitpunkt des letzten Signals (`last_signal_at`)
 
-Die Integration liest Teslitas gespeicherte Telemetrie aus. Sie weckt oder steuert das Fahrzeug nicht. Wenn das Fahrzeug keine Daten sendet, können Werte und Standort veraltet sein. `last_signal_at` gibt den Zeitpunkt des letzten beliebigen Signals an, nicht den individuellen Aktualisierungszeitpunkt jedes Werts.
+Die Integration liest Teslitas gespeicherte Telemetrie aus. Sie weckt oder steuert das Fahrzeug nicht. Bei API-Ausfällen oder fehlenden Einzelwerten zeigt sie den letzten bekannten Wert an; die Werte können dadurch veraltet sein. `last_signal_at` gibt den Zeitpunkt des letzten beliebigen Signals an, nicht den individuellen Aktualisierungszeitpunkt jedes Werts.
 
 ## Abfrageintervall
 
@@ -32,7 +31,7 @@ Das Intervall ist in den Optionen der Integration einstellbar. Standardmäßig w
 
 ## API-Schlüssel entfernen
 
-Beim Löschen des Integrationseintrags entfernt Home Assistant den gespeicherten API-Schlüssel. Der Schlüssel bleibt in Teslita aktiv und muss dort separat widerrufen werden.
+Beim Löschen des Integrationseintrags entfernt Home Assistant den gespeicherten API-Schlüssel und den lokalen Cache der letzten Fahrzeugwerte. Der Schlüssel bleibt in Teslita aktiv und muss dort separat widerrufen werden.
 
 ## Entwicklung
 

@@ -29,7 +29,6 @@ class TeslitaSensorDescription(SensorEntityDescription):
     """Describe a sensor and its field in a cached API response."""
 
     value_key: str
-    data_source: str = "state"
 
 
 SENSORS = (
@@ -44,10 +43,6 @@ SENSORS = (
         state_class=SensorStateClass.TOTAL_INCREASING,
     ),
     TeslitaSensorDescription(key="last_signal_at", name="Letztes Signal", value_key="last_signal_at", device_class=SensorDeviceClass.TIMESTAMP, entity_category=EntityCategory.DIAGNOSTIC),
-    TeslitaSensorDescription(key="tpms_front_left", name="Reifendruck vorne links", value_key="front_left", data_source="pack_health", native_unit_of_measurement="bar", device_class=SensorDeviceClass.PRESSURE),
-    TeslitaSensorDescription(key="tpms_front_right", name="Reifendruck vorne rechts", value_key="front_right", data_source="pack_health", native_unit_of_measurement="bar", device_class=SensorDeviceClass.PRESSURE),
-    TeslitaSensorDescription(key="tpms_rear_left", name="Reifendruck hinten links", value_key="rear_left", data_source="pack_health", native_unit_of_measurement="bar", device_class=SensorDeviceClass.PRESSURE),
-    TeslitaSensorDescription(key="tpms_rear_right", name="Reifendruck hinten rechts", value_key="rear_right", data_source="pack_health", native_unit_of_measurement="bar", device_class=SensorDeviceClass.PRESSURE),
 )
 
 
@@ -63,6 +58,10 @@ async def async_setup_entry(
         "_charging_state",
         "_charge_limit_soc",
         "_energy_remaining_kwh",
+        "_tpms_front_left",
+        "_tpms_front_right",
+        "_tpms_rear_left",
+        "_tpms_rear_right",
     )
     for entity_entry in er.async_entries_for_config_entry(
         entity_registry, entry.entry_id
@@ -111,9 +110,6 @@ class TeslitaSensor(CoordinatorEntity[TeslitaCoordinator], SensorEntity):
     def native_value(self) -> Any:
         """Return the latest cached value."""
         vehicle_data = self.coordinator.data.get(self._vin, {})
-        if self.entity_description.data_source == "pack_health":
-            tpms_bar = (vehicle_data.get("pack_health") or {}).get("tpms_bar") or {}
-            return tpms_bar.get(self.entity_description.value_key)
         value = (vehicle_data.get("state") or {}).get(self.entity_description.value_key)
         if self.entity_description.device_class == SensorDeviceClass.TIMESTAMP and isinstance(value, str):
             return datetime.fromisoformat(value.replace("Z", "+00:00"))
