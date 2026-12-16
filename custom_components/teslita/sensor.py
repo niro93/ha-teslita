@@ -6,7 +6,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory, PERCENTAGE, UnitOfEnergy, UnitOfLength
 from homeassistant.core import HomeAssistant
@@ -32,7 +37,14 @@ SENSORS = (
     TeslitaSensorDescription(key="charge_limit_soc", name="Ladelimit", value_key="charge_limit_soc", native_unit_of_measurement=PERCENTAGE),
     TeslitaSensorDescription(key="energy_remaining_kwh", name="Restenergie", value_key="energy_remaining_kwh", native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR),
     TeslitaSensorDescription(key="rated_range_km", name="Reichweite", value_key="rated_range_km", native_unit_of_measurement=UnitOfLength.KILOMETERS),
-    TeslitaSensorDescription(key="odometer_km", name="Kilometerstand", value_key="odometer_km", native_unit_of_measurement=UnitOfLength.KILOMETERS),
+    TeslitaSensorDescription(
+        key="odometer_km",
+        name="Kilometerstand",
+        value_key="odometer_km",
+        native_unit_of_measurement=UnitOfLength.KILOMETERS,
+        device_class=SensorDeviceClass.DISTANCE,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
     TeslitaSensorDescription(key="last_signal_at", name="Letztes Signal", value_key="last_signal_at", device_class=SensorDeviceClass.TIMESTAMP, entity_category=EntityCategory.DIAGNOSTIC),
     TeslitaSensorDescription(key="tpms_front_left", name="Reifendruck vorne links", value_key="front_left", data_source="pack_health", native_unit_of_measurement="bar", device_class=SensorDeviceClass.PRESSURE),
     TeslitaSensorDescription(key="tpms_front_right", name="Reifendruck vorne rechts", value_key="front_right", data_source="pack_health", native_unit_of_measurement="bar", device_class=SensorDeviceClass.PRESSURE),
