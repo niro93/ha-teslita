@@ -84,9 +84,6 @@ class TeslitaApi:
             key: data.get(key)
             for key in (
                 "battery_level",
-                "charging_state",
-                "charge_limit_soc",
-                "energy_remaining_kwh",
                 "rated_range_km",
                 "odometer_km",
                 "last_signal_at",

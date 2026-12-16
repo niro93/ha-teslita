@@ -13,8 +13,9 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory, PERCENTAGE, UnitOfEnergy, UnitOfLength
+from homeassistant.const import EntityCategory, PERCENTAGE, UnitOfLength
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -33,9 +34,6 @@ class TeslitaSensorDescription(SensorEntityDescription):
 
 SENSORS = (
     TeslitaSensorDescription(key="battery_level", name="Batteriestand", value_key="battery_level", native_unit_of_measurement=PERCENTAGE),
-    TeslitaSensorDescription(key="charging_state", name="Ladestatus", value_key="charging_state"),
-    TeslitaSensorDescription(key="charge_limit_soc", name="Ladelimit", value_key="charge_limit_soc", native_unit_of_measurement=PERCENTAGE),
-    TeslitaSensorDescription(key="energy_remaining_kwh", name="Restenergie", value_key="energy_remaining_kwh", native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR),
     TeslitaSensorDescription(key="rated_range_km", name="Reichweite", value_key="rated_range_km", native_unit_of_measurement=UnitOfLength.KILOMETERS),
     TeslitaSensorDescription(
         key="odometer_km",
@@ -60,6 +58,17 @@ async def async_setup_entry(
 ) -> None:
     """Set up vehicle sensors."""
     coordinator: TeslitaCoordinator = hass.data[DOMAIN][entry.entry_id]
+    entity_registry = er.async_get(hass)
+    removed_sensor_suffixes = (
+        "_charging_state",
+        "_charge_limit_soc",
+        "_energy_remaining_kwh",
+    )
+    for entity_entry in er.async_entries_for_config_entry(
+        entity_registry, entry.entry_id
+    ):
+        if entity_entry.unique_id.endswith(removed_sensor_suffixes):
+            entity_registry.async_remove(entity_entry.entity_id)
     async_add_entities(
         TeslitaSensor(coordinator, vin, description)
         for vin in coordinator.data
