@@ -19,6 +19,7 @@ Die Integration stellt folgende Daten bereit:
 
 - Batteriestand
 - Reichweite und Kilometerstand (mit Langzeitstatistiken für den Kilometerstand)
+- Reifendrücke in bar
 - Standort als Geräte-Tracker
 - Bewegungsstatus als Binärsensor
 - Zeitpunkt des letzten Signals (`last_signal_at`)

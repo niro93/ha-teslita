@@ -99,3 +99,11 @@ class TeslitaApi:
         return {
             key: data.get(key) for key in ("latitude", "longitude", "driving")
         }
+
+    async def get_pack_health(self, vin: str) -> dict[str, Any] | None:
+        """Return tire pressure from the latest stored pack-health sample."""
+        response = await self._get(f"/vehicles/{vin}/pack-health")
+        data = response.get("data")
+        if not isinstance(data, dict):
+            return None
+        return {"tpms_bar": data.get("tpms_bar")}
