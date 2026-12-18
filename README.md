@@ -20,15 +20,16 @@ Die Integration stellt folgende Daten bereit:
 - Batteriestand
 - Reichweite und Kilometerstand (mit Langzeitstatistiken für den Kilometerstand)
 - Reifendrücke in bar
+- Verriegelung, Fensterzustände und Wächter-Modus
 - Standort als Geräte-Tracker
 - Bewegungsstatus als Binärsensor
 - Zeitpunkt des letzten Signals (`last_signal_at`)
 
-Die Integration liest Teslitas gespeicherte Telemetrie aus. Sie weckt oder steuert das Fahrzeug nicht. Bei API-Ausfällen oder fehlenden Einzelwerten zeigt sie den letzten bekannten Wert an; die Werte können dadurch veraltet sein. `last_signal_at` gibt den Zeitpunkt des letzten beliebigen Signals an, nicht den individuellen Aktualisierungszeitpunkt jedes Werts.
+Die Integration liest Teslitas gespeicherte Telemetrie aus. Sie weckt oder steuert das Fahrzeug nicht. Für Verriegelung, Fenster und Wächter-Modus werden ausschließlich diese sechs Werte aus der Live-Signalantwort verarbeitet. Bei API-Ausfällen oder fehlenden Einzelwerten zeigt sie den letzten bekannten Wert an; die Werte können dadurch veraltet sein. `last_signal_at` gibt den Zeitpunkt des letzten beliebigen Signals an, nicht den individuellen Aktualisierungszeitpunkt jedes Werts.
 
 ## Abfrageintervall
 
-Das Intervall ist in den Optionen der Integration einstellbar. Standardmäßig werden Daten alle 300 Sekunden abgerufen; möglich sind 60 bis 3600 Sekunden. Teslita dokumentiert ein Limit von 120 Anfragen pro Minute und API-Schlüssel. Dieses Limit teilen sich alle Anwendungen, die denselben Schlüssel verwenden.
+Das Intervall ist in den Optionen der Integration einstellbar. Standardmäßig werden Daten alle 600 Sekunden abgerufen; möglich sind 60 bis 3600 Sekunden. Teslita dokumentiert ein Limit von 120 Anfragen pro Minute und API-Schlüssel. Dieses Limit teilen sich alle Anwendungen, die denselben Schlüssel verwenden.
 
 ## API-Schlüssel entfernen
 

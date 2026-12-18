@@ -115,6 +115,7 @@ class TeslitaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self.api.get_vehicle_state(vehicle["vin"]),
                     self.api.get_vehicle_location(vehicle["vin"]),
                     self.api.get_pack_health(vehicle["vin"]),
+                    self.api.get_live_signals(vehicle["vin"]),
                     return_exceptions=True,
                 )
                 for vehicle in self.vehicles
@@ -126,7 +127,9 @@ class TeslitaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             current = self._last_data.get(vin, {})
             current["vehicle"] = vehicle
             for key, result in zip(
-                ("state", "location", "pack_health"), results, strict=True
+                ("state", "location", "pack_health", "live_signals"),
+                results,
+                strict=True,
             ):
                 if isinstance(result, asyncio.CancelledError):
                     raise result
