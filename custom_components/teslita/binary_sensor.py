@@ -109,7 +109,12 @@ class TeslitaDrivingSensor(
         super().__init__(coordinator)
         self._vin = vin
         vehicle = coordinator.data[vin]["vehicle"]
-        name = (\n            vehicle.get("custom_name")\n            or vehicle.get("display_name")\n            or vehicle.get("model")\n            or vin\n        )
+        name = (
+            vehicle.get("custom_name")
+            or vehicle.get("display_name")
+            or vehicle.get("model")
+            or vin
+        )
         self._attr_unique_id = f"{vin}_driving"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, vin)},
@@ -144,7 +149,12 @@ class TeslitaSignalSensor(CoordinatorEntity[TeslitaCoordinator], BinarySensorEnt
         self._attr_device_class = description.device_class
         self._attr_icon = description.icon
         vehicle = coordinator.data[vin]["vehicle"]
-        name = (\n            vehicle.get("custom_name")\n            or vehicle.get("display_name")\n            or vehicle.get("model")\n            or vin\n        )
+        name = (
+            vehicle.get("custom_name")
+            or vehicle.get("display_name")
+            or vehicle.get("model")
+            or vin
+        )
         self._attr_unique_id = f"{vin}_{description.key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, vin)},
