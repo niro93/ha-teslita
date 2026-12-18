@@ -109,7 +109,7 @@ class TeslitaApi:
         return {"tpms_bar": data.get("tpms_bar")}
 
     async def get_live_signals(self, vin: str) -> dict[str, Any]:
-        """Return only lock, window, and sentry values from live signals."""
+        """Return only selected status and software values from live signals."""
         response = await self._get(f"/vehicles/{vin}/live-signals")
         data = response.get("data", response)
         signals = data.get("signals") if isinstance(data, dict) else None
@@ -124,6 +124,7 @@ class TeslitaApi:
             "RdWindow",
             "RpWindow",
             "SentryMode",
+            "Version",
         ):
             signal = signals.get(key)
             if not isinstance(signal, dict) or signal.get("unavailable") is True:

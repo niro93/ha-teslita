@@ -19,6 +19,7 @@ Die Integration stellt folgende Daten bereit:
 
 - Batteriestand
 - Reichweite und Kilometerstand (mit Langzeitstatistiken für den Kilometerstand)
+- Installierte Softwareversion des Fahrzeugs
 - Reifendrücke in bar
 - Verriegelung, Fensterzustände und Wächter-Modus
 - Standort als Geräte-Tracker
