@@ -29,6 +29,7 @@ class TeslitaSignalDescription:
     device_class: BinarySensorDeviceClass
     value_type: str
     icon: str | None = None
+    door_key: str | None = None
 
 
 SIGNAL_SENSORS = (
@@ -74,6 +75,54 @@ SIGNAL_SENSORS = (
         device_class=BinarySensorDeviceClass.RUNNING,
         value_type="sentry_mode",
         icon="mdi:shield-car",
+    ),
+    TeslitaSignalDescription(
+        key="door_driver_front",
+        name="Tür Fahrerseite vorne",
+        signal_key="DoorState",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value_type="door",
+        door_key="DriverFront",
+    ),
+    TeslitaSignalDescription(
+        key="door_passenger_front",
+        name="Tür Beifahrerseite vorne",
+        signal_key="DoorState",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value_type="door",
+        door_key="PassengerFront",
+    ),
+    TeslitaSignalDescription(
+        key="door_driver_rear",
+        name="Tür Fahrerseite hinten",
+        signal_key="DoorState",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value_type="door",
+        door_key="DriverRear",
+    ),
+    TeslitaSignalDescription(
+        key="door_passenger_rear",
+        name="Tür Beifahrerseite hinten",
+        signal_key="DoorState",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value_type="door",
+        door_key="PassengerRear",
+    ),
+    TeslitaSignalDescription(
+        key="trunk_front",
+        name="Frunk",
+        signal_key="DoorState",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value_type="door",
+        door_key="TrunkFront",
+    ),
+    TeslitaSignalDescription(
+        key="trunk_rear",
+        name="Kofferraum",
+        signal_key="DoorState",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value_type="door",
+        door_key="TrunkRear",
     ),
 )
 
@@ -177,6 +226,10 @@ class TeslitaSignalSensor(CoordinatorEntity[TeslitaCoordinator], BinarySensorEnt
             return not value if isinstance(value, bool) else None
         if self._description.value_type == "window":
             return _window_is_open(value)
+        if self._description.value_type == "door":
+            if self._description.door_key is None:
+                return None
+            return _door_is_open(value, self._description.door_key)
         return _sentry_mode_is_enabled(value)
 
 
@@ -191,6 +244,29 @@ def _window_is_open(value: Any) -> bool | None:
         return False
     if "open" in normalized:
         return True
+    return None
+
+
+def _door_is_open(value: Any, door_key: str) -> bool | None:
+    """Return whether one Tesla door or trunk is open."""
+    if isinstance(value, dict):
+        doors = value.get("doorValue", value.get("door_value", value))
+        if not isinstance(doors, dict):
+            return None
+        state = doors.get(door_key)
+        return state if isinstance(state, bool) else None
+    if isinstance(value, str):
+        open_doors = {part.strip() for part in value.split("|") if part.strip()}
+        known_doors = {
+            "DriverFront",
+            "DriverRear",
+            "PassengerFront",
+            "PassengerRear",
+            "TrunkFront",
+            "TrunkRear",
+        }
+        if open_doors and open_doors <= known_doors:
+            return door_key in open_doors
     return None
 
 

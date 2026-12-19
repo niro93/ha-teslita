@@ -28,14 +28,16 @@ Die Integration stellt folgende Daten bereit:
 - Reichweite und Kilometerstand (mit Langzeitstatistiken für den Kilometerstand)
 - Installierte Softwareversion des Fahrzeugs
 - Reifendrücke in bar
-- Verriegelung, Fensterzustände und Wächter-Modus
+- Tür- und Kofferraumzustände, Verriegelung, Fensterzustände und Wächter-Modus
 - Standort als Geräte-Tracker
 - Bewegungsstatus als Binärsensor
 - Zeitpunkt des letzten Signals (`last_signal_at`)
 
-### Entitäten in Home Assistant
+### Beispielansicht der Entitäten in Home Assistant
 
 ![Entitäten der Teslita-Integration in Home Assistant](screenshots/teslita-entitaeten.png)
+
+Der Screenshot zeigt den Stand vor den Tür- und Kofferraumsensoren.
 
 Die Integration liest Teslitas gespeicherte Telemetrie aus. Sie weckt oder steuert das Fahrzeug nicht. Für Verriegelung, Fenster und Wächter-Modus werden ausschließlich diese sechs Werte aus der Live-Signalantwort verarbeitet. Bei API-Ausfällen oder fehlenden Einzelwerten zeigt sie den letzten bekannten Wert an; die Werte können dadurch veraltet sein. `last_signal_at` gibt den Zeitpunkt des letzten beliebigen Signals an, nicht den individuellen Aktualisierungszeitpunkt jedes Werts.
 

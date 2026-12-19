@@ -127,6 +127,7 @@ class TeslitaApi:
             "RpWindow",
             "SentryMode",
             "Version",
+            "DoorState",
         ):
             signal = signals.get(key)
             if not isinstance(signal, dict) or signal.get("unavailable") is True:
