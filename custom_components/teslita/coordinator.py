@@ -38,7 +38,10 @@ def _merge_last_known(old: Any, new: Any) -> Any:
     if isinstance(new, dict):
         merged = dict(old) if isinstance(old, dict) else {}
         for key, value in new.items():
-            if value is not None:
+            if key == "charging_state":
+                # Teslita uses explicit null to signal a disconnected charger.
+                merged[key] = value
+            elif value is not None:
                 merged[key] = _merge_last_known(merged.get(key), value)
         return merged
     return new

@@ -18,7 +18,7 @@ Bei der Einrichtung wird ein Teslita-API-Schlüssel mit dem Lesebereich `read` b
 Die Integration stellt folgende Daten bereit:
 
 - Batteriestand
-- Ladestatus und Ladelimit
+- Ladestatus (deutsche Anzeige) und Ladelimit
 - Reichweite und Kilometerstand (mit Langzeitstatistiken für den Kilometerstand)
 - Installierte Softwareversion des Fahrzeugs
 - Reifendrücke in bar

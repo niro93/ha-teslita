@@ -147,6 +147,14 @@ class TeslitaSensor(CoordinatorEntity[TeslitaCoordinator], SensorEntity):
             tpms_bar = (vehicle_data.get("pack_health") or {}).get("tpms_bar") or {}
             return tpms_bar.get(self.entity_description.value_key)
         value = (vehicle_data.get("state") or {}).get(self.entity_description.value_key)
+        if self.entity_description.key == "charging_state":
+            return {
+                None: "Nicht angeschlossen",
+                "Idle": "Bereit",
+                "Charging": "Lädt",
+                "Complete": "Abgeschlossen",
+                "Stopped": "Gestoppt",
+            }.get(value, value)
         if self.entity_description.device_class == SensorDeviceClass.TIMESTAMP and isinstance(value, str):
             return datetime.fromisoformat(value.replace("Z", "+00:00"))
         return value
