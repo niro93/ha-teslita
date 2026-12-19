@@ -41,6 +41,19 @@ SENSORS = (
         icon="mdi:battery",
     ),
     TeslitaSensorDescription(
+        key="charging_state",
+        name="Ladestatus",
+        value_key="charging_state",
+        icon="mdi:ev-station",
+    ),
+    TeslitaSensorDescription(
+        key="charge_limit_soc",
+        name="Ladelimit",
+        value_key="charge_limit_soc",
+        native_unit_of_measurement=PERCENTAGE,
+        icon="mdi:battery-charging",
+    ),
+    TeslitaSensorDescription(
         key="rated_range_km",
         name="Reichweite",
         value_key="rated_range_km",
@@ -78,11 +91,7 @@ async def async_setup_entry(
     """Set up vehicle sensors."""
     coordinator: TeslitaCoordinator = hass.data[DOMAIN][entry.entry_id]
     entity_registry = er.async_get(hass)
-    removed_sensor_suffixes = (
-        "_charging_state",
-        "_charge_limit_soc",
-        "_energy_remaining_kwh",
-    )
+    removed_sensor_suffixes = ("_energy_remaining_kwh",)
     for entity_entry in er.async_entries_for_config_entry(
         entity_registry, entry.entry_id
     ):

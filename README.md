@@ -18,6 +18,7 @@ Bei der Einrichtung wird ein Teslita-API-Schlüssel mit dem Lesebereich `read` b
 Die Integration stellt folgende Daten bereit:
 
 - Batteriestand
+- Ladestatus und Ladelimit
 - Reichweite und Kilometerstand (mit Langzeitstatistiken für den Kilometerstand)
 - Installierte Softwareversion des Fahrzeugs
 - Reifendrücke in bar
@@ -30,7 +31,7 @@ Die Integration liest Teslitas gespeicherte Telemetrie aus. Sie weckt oder steue
 
 ## Abfrageintervall
 
-Das Intervall ist in den Optionen der Integration einstellbar. Standardmäßig werden Daten alle 600 Sekunden abgerufen; möglich sind 60 bis 3600 Sekunden. Teslita dokumentiert ein Limit von 120 Anfragen pro Minute und API-Schlüssel. Dieses Limit teilen sich alle Anwendungen, die denselben Schlüssel verwenden.
+Das Intervall ist in den Optionen der Integration einstellbar. Standardmäßig werden Daten alle 300 Sekunden abgerufen; möglich sind 60 bis 3600 Sekunden. Teslita dokumentiert ein Limit von 120 Anfragen pro Minute und API-Schlüssel. Dieses Limit teilen sich alle Anwendungen, die denselben Schlüssel verwenden.
 
 ## API-Schlüssel entfernen
 
