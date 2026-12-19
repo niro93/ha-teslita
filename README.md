@@ -13,6 +13,12 @@ Diese Integration zeigt in Home Assistant die von Teslita gespeicherten Fahrzeug
 
 Bei der Einrichtung wird ein Teslita-API-Schlüssel mit dem Lesebereich `read` benötigt. Die Bereiche `write` und `control` sind nicht erforderlich.
 
+## Teslita-API-Schlüssel anlegen
+
+1. Öffne in Teslita [Einstellungen → API](https://teslita.com/settings/api).
+2. Erstelle einen API-Schlüssel und aktiviere dafür nur den Lesebereich `read`.
+3. Kopiere den Schlüssel und gib ihn bei der Einrichtung der Integration in Home Assistant ein. Der Schlüssel wird bei der Erstellung angezeigt; bewahre ihn daher sicher auf.
+
 ## Fahrzeugdaten
 
 Die Integration stellt folgende Daten bereit:
