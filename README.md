@@ -27,6 +27,10 @@ Die Integration stellt folgende Daten bereit:
 - Bewegungsstatus als Binärsensor
 - Zeitpunkt des letzten Signals (`last_signal_at`)
 
+### Entitäten in Home Assistant
+
+![Entitäten der Teslita-Integration in Home Assistant](screenshots/teslita-entitaeten.png)
+
 Die Integration liest Teslitas gespeicherte Telemetrie aus. Sie weckt oder steuert das Fahrzeug nicht. Für Verriegelung, Fenster und Wächter-Modus werden ausschließlich diese sechs Werte aus der Live-Signalantwort verarbeitet. Bei API-Ausfällen oder fehlenden Einzelwerten zeigt sie den letzten bekannten Wert an; die Werte können dadurch veraltet sein. `last_signal_at` gibt den Zeitpunkt des letzten beliebigen Signals an, nicht den individuellen Aktualisierungszeitpunkt jedes Werts.
 
 ## Abfrageintervall
