@@ -29,6 +29,7 @@ Die Integration stellt folgende Daten bereit:
 - Installierte Softwareversion des Fahrzeugs
 - Reifendrücke in bar
 - Tür- und Kofferraumzustände, Verriegelung, Fensterzustände und Wächter-Modus
+- Direktlink zur Teslita-Website in den Geräteinformationen
 - Standort als Geräte-Tracker
 - Bewegungsstatus als Binärsensor
 - Zeitpunkt des letzten Signals (`last_signal_at`)

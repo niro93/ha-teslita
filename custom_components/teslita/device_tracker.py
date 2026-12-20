@@ -9,7 +9,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from .const import DOMAIN, TESLITA_WEBSITE
 from .coordinator import TeslitaCoordinator
 
 
@@ -42,6 +42,7 @@ class TeslitaTracker(CoordinatorEntity[TeslitaCoordinator], TrackerEntity):
             manufacturer="Tesla",
             model=vehicle.get("model"),
             serial_number=vin,
+            configuration_url=TESLITA_WEBSITE,
         )
 
     @property

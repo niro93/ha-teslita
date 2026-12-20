@@ -2,6 +2,7 @@
 
 DOMAIN = "teslita"
 BASE_URL = "https://api.teslita.com/v1"
+TESLITA_WEBSITE = "https://teslita.com"
 CONF_API_KEY = "api_key"
 CONF_SCAN_INTERVAL = "scan_interval"
 PLATFORMS = ("sensor", "binary_sensor", "device_tracker")
