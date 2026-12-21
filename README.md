@@ -24,17 +24,18 @@ Bei der Einrichtung wird ein Teslita-API-Schlüssel mit dem Lesebereich `read` b
 Die Integration stellt folgende Daten bereit:
 
 - Batteriestand
-- Ladestatus (deutsche Anzeige) und Ladelimit
-- Reichweite und Kilometerstand (mit Langzeitstatistiken für den Kilometerstand)
-- Installierte Softwareversion des Fahrzeugs
+- Ladestatus und Ladelimit
+- Reichweite und Kilometerstand
+- Installierte Softwareversion
+- Klimastatus mit Lüftung, Vorklimatisierung und Überhitzungsschutz
 - Reifendrücke in bar
 - Tür- und Kofferraumzustände, Verriegelung, Fensterzustände und Wächter-Modus
 - Direktlink zur Teslita-Website in den Geräteinformationen
 - Standort als Geräte-Tracker
 - Bewegungsstatus als Binärsensor
-- Zeitpunkt des letzten Signals (`last_signal_at`)
+- Zeitpunkt des letzten Signals
 
-Die Integration liest Teslitas gespeicherte Telemetrie aus. Sie weckt oder steuert das Fahrzeug nicht. Für Verriegelung, Fenster und Wächter-Modus werden ausschließlich diese sechs Werte aus der Live-Signalantwort verarbeitet. Bei API-Ausfällen oder fehlenden Einzelwerten zeigt sie den letzten bekannten Wert an; die Werte können dadurch veraltet sein. `last_signal_at` gibt den Zeitpunkt des letzten beliebigen Signals an, nicht den individuellen Aktualisierungszeitpunkt jedes Werts.
+Die Integration liest Teslitas gespeicherte Telemetrie aus. Sie weckt oder steuert das Fahrzeug nicht. Bei API-Ausfällen oder fehlenden Einzelwerten zeigt sie den letzten bekannten Wert an; die Werte können dadurch veraltet sein.
 
 ## Abfrageintervall
 

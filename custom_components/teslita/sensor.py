@@ -75,6 +75,13 @@ SENSORS = (
         data_source="live_signals",
         icon="mdi:car-cog",
     ),
+    TeslitaSensorDescription(
+        key="climate_status",
+        name="Klimastatus",
+        value_key="HvacPower",
+        data_source="live_signals",
+        icon="mdi:air-conditioner",
+    ),
     TeslitaSensorDescription(key="last_signal_at", name="Letztes Signal", value_key="last_signal_at", device_class=SensorDeviceClass.TIMESTAMP, entity_category=EntityCategory.DIAGNOSTIC),
     TeslitaSensorDescription(key="tpms_front_left", name="Reifendruck vorne links", value_key="front_left", data_source="pack_health", native_unit_of_measurement="bar", device_class=SensorDeviceClass.PRESSURE),
     TeslitaSensorDescription(key="tpms_front_right", name="Reifendruck vorne rechts", value_key="front_right", data_source="pack_health", native_unit_of_measurement="bar", device_class=SensorDeviceClass.PRESSURE),
@@ -141,9 +148,17 @@ class TeslitaSensor(CoordinatorEntity[TeslitaCoordinator], SensorEntity):
         """Return the latest cached value."""
         vehicle_data = self.coordinator.data.get(self._vin, {})
         if self.entity_description.data_source == "live_signals":
-            return (vehicle_data.get("live_signals") or {}).get(
+            value = (vehicle_data.get("live_signals") or {}).get(
                 self.entity_description.value_key
             )
+            if self.entity_description.key == "climate_status":
+                return {
+                    "HvacPowerStateOff": "Aus",
+                    "HvacPowerStateOn": "Läuft",
+                    "HvacPowerStatePrecondition": "Vorklimatisierung",
+                    "HvacPowerStateOverheatProtect": "Überhitzungsschutz aktiv",
+                }.get(value, value)
+            return value
         if self.entity_description.data_source == "pack_health":
             tpms_bar = (vehicle_data.get("pack_health") or {}).get("tpms_bar") or {}
             return tpms_bar.get(self.entity_description.value_key)

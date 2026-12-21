@@ -127,6 +127,7 @@ class TeslitaApi:
             "RpWindow",
             "SentryMode",
             "Version",
+            "HvacPower",
             "DoorState",
         ):
             signal = signals.get(key)
