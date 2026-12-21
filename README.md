@@ -11,12 +11,12 @@ Diese Integration zeigt in Home Assistant die von Teslita gespeicherten Fahrzeug
 3. Öffne **Teslita** im Marketplace und wähle **Install**.
 4. Folge dem Einrichtungsdialog. Falls er nicht automatisch startet, füge **Teslita** unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** hinzu.
 
-Bei der Einrichtung wird ein Teslita-API-Schlüssel mit dem Lesebereich `read` benötigt. Die Bereiche `write` und `control` sind nicht erforderlich.
+Bei der Einrichtung wird ein Teslita-API-Schlüssel mit der Berechtigung "Daten lesen" benötigt. Die anderen Berechtigungen sind nicht erforderlich.
 
 ## Teslita-API-Schlüssel anlegen
 
 1. Öffne in Teslita [Einstellungen → API](https://teslita.com/settings/api).
-2. Erstelle einen API-Schlüssel und aktiviere dafür nur den Lesebereich `read`.
+2. Erstelle einen API-Schlüssel und aktiviere dafür nur die Berechtigung "Daten lesen".
 3. Kopiere den Schlüssel und gib ihn bei der Einrichtung der Integration in Home Assistant ein. Der Schlüssel wird bei der Erstellung angezeigt; bewahre ihn daher sicher auf.
 
 ## Fahrzeugdaten
@@ -30,7 +30,6 @@ Die Integration stellt folgende Daten bereit:
 - Klimastatus mit Lüftung, Vorklimatisierung und Überhitzungsschutz
 - Reifendrücke in bar
 - Tür- und Kofferraumzustände, Verriegelung, Fensterzustände und Wächter-Modus
-- Direktlink zur Teslita-Website in den Geräteinformationen
 - Standort als Geräte-Tracker
 - Bewegungsstatus als Binärsensor
 - Zeitpunkt des letzten Signals
