@@ -6,7 +6,6 @@ from time import monotonic
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import voluptuous as vol
 from homeassistant.exceptions import ConfigEntryAuthFailed
 
 from custom_components.teslita import binary_sensor, config_flow, device_tracker, sensor
@@ -44,7 +43,11 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
         self.api._get = AsyncMock(side_effect=self.reply)
         self.hass = MagicMock()
         self.entry = SimpleNamespace(
-            entry_id="test", options={}, async_on_unload=MagicMock(), unique_id="123"
+            entry_id="test",
+            options={},
+            async_on_unload=MagicMock(),
+            unique_id="123",
+            update_listeners=[],
         )
         self.cache = AsyncMock()
         self.cache.async_load.return_value = None
@@ -262,7 +265,7 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(defaults["track_location"])
         self.assertFalse(defaults["dynamic_interval"])
         self.assertEqual(len(defaults["vehicles"]), 2)
-        with self.assertRaises(vol.Invalid):
+        with self.assertRaises(config_flow.vol.Invalid):
             schema({"scan_interval": 59})
         result = await flow.async_step_init(defaults)
         self.assertNotIn("vehicles", result["data"])
