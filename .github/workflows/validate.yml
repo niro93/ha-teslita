@@ -15,9 +15,9 @@ jobs:
       matrix:
         include:
           # Mindestversion aus hacs.json
-          - label: "2025.8.0"
-            python: "3.13"
-            package: homeassistant==2025.8.0
+          - label: "2026.6.0"
+            python: "3.14"
+            package: homeassistant==2026.6.0
           - label: aktuell
             python: "3.14"
             package: homeassistant

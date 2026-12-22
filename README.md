@@ -4,6 +4,8 @@ Diese Integration zeigt in Home Assistant die von Teslita gespeicherten Fahrzeug
 
 ## Installation
 
+Teslita benötigt ab Version 1.3.1 mindestens Home Assistant 2026.6.0.
+
 ### Marketplace (Home Assistant 2026.11 und neuer)
 
 1. Öffne **Einstellungen → Marketplace** und wähle **Add from link**.
