@@ -3,44 +3,45 @@
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import TeslitaApi, TeslitaApiError
-from .const import (
-    CONF_API_KEY,
-    CONF_SCAN_INTERVAL,
-    DEFAULT_SCAN_INTERVAL,
-    DOMAIN,
-    PLATFORMS,
-)
+from .const import CONF_API_KEY, DOMAIN, PLATFORMS
 from .coordinator import TeslitaCoordinator, async_remove_cache
+from .entity import vehicle_name
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Teslita from a config entry."""
-    api = TeslitaApi(
-        async_get_clientsession(hass), entry.data[CONF_API_KEY]
-    )
-    coordinator = TeslitaCoordinator(
-        hass,
-        api,
-        entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-        entry.entry_id,
-    )
+    api = TeslitaApi(async_get_clientsession(hass), entry.data[CONF_API_KEY])
+    coordinator = TeslitaCoordinator(hass, api, entry)
     await coordinator.async_load_cache()
     await coordinator.async_config_entry_first_refresh()
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    entry.runtime_data = coordinator
+    registry = dr.async_get(hass)
+    names = {
+        vin: vehicle_name(item["vehicle"]) for vin, item in coordinator.data.items()
+    }
+
+    @callback
+    def update_names():
+        for vin, item in coordinator.data.items():
+            name = vehicle_name(item["vehicle"])
+            if names.get(vin) != name:
+                names[vin] = name
+                if device := registry.async_get_device(identifiers={(DOMAIN, vin)}):
+                    registry.async_update_device(device.id, name=name)
+
+    entry.async_on_unload(coordinator.async_add_listener(update_names))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload Teslita platforms."""
-    if unload_ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        hass.data[DOMAIN].pop(entry.entry_id)
-    return unload_ok
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -62,9 +63,7 @@ async def async_remove_config_entry_device(
     if len(vins) != 1:
         return False
 
-    api = TeslitaApi(
-        async_get_clientsession(hass), config_entry.data[CONF_API_KEY]
-    )
+    api = TeslitaApi(async_get_clientsession(hass), config_entry.data[CONF_API_KEY])
     try:
         vehicles = await api.get_vehicles()
     except TeslitaApiError:  # Keep the device if its status cannot be confirmed.

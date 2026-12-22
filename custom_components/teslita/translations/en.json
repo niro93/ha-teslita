@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Teslita",
+        "description": "Enter a Teslita API key with read access.",
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "reconfigure": {
+        "title": "Change API key",
+        "description": "Enter a new key for the same Teslita account.",
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect Teslita",
+        "description": "Check read access or enter a new API key for the same account.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to Teslita.",
+      "invalid_auth": "Invalid API key or missing read permission.",
+      "missing_read": "The key needs read access.",
+      "wrong_account": "This key belongs to a different Teslita account.",
+      "no_vehicles": "No active vehicles found.",
+      "rate_limited": "Request limit reached. Wait at least one minute."
+    },
+    "abort": {
+      "already_configured": "Account already configured.",
+      "reauth_successful": "Teslita reconnected.",
+      "reconfigure_successful": "API key updated.",
+      "unique_id_mismatch": "Account mismatch."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure Teslita",
+        "description": "Choose 60 to 3600 seconds. Dynamic polling updates the whole account every 60 seconds during driving, charging or preconditioning.",
+        "data": {
+          "scan_interval": "Polling interval in seconds",
+          "dynamic_interval": "Dynamic polling",
+          "track_location": "Track location",
+          "keep_last_values": "Show last known values during connection problems",
+          "vehicles": "Vehicles to include"
+        },
+        "data_description": {
+          "track_location": "Turning this off removes the tracker and coordinates in the Teslita cache.",
+          "vehicles": "Select all to include new vehicles automatically."
+        }
+      }
+    },
+    "error": {
+      "select_vehicle": "Select at least one vehicle."
+    }
+  }
+}

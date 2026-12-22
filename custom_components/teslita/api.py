@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-import asyncio
+import math
+from collections import deque
+from datetime import datetime
+from time import monotonic
 from typing import Any
+from urllib.parse import quote
 
 import aiohttp
 
@@ -26,33 +30,89 @@ class TeslitaApiError(Exception):
     """Error returned by the Teslita API."""
 
 
+class AuthError(TeslitaApiError):
+    """Der Schlüssel ist ungültig oder hat keine Leserechte."""
+
+
+class RateLimitError(TeslitaApiError):
+    """Teslita begrenzt die Abfragen."""
+
+
+def _data(payload: dict[str, Any]) -> dict[str, Any]:
+    """Eine leere Telemetrieantwort ist zulässig."""
+    data = payload.get("data", payload)
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise TeslitaApiError("Unerwartetes Datenformat.")
+    return data
+
+
+def _number(value: Any) -> bool:
+    return type(value) in (float, int) and math.isfinite(value)
+
+
 class TeslitaApi:
     """Read-only Teslita API client."""
 
     def __init__(self, session: aiohttp.ClientSession, api_key: str) -> None:
         self._session = session
         self._api_key = api_key
+        self._requests: deque[float] = deque()
+        self.blocked_until = 0.0
 
     async def _get(self, path: str) -> dict[str, Any]:
+        now = monotonic()
+        while self._requests and self._requests[0] <= now - 60:
+            self._requests.popleft()
+        if len(self._requests) >= 120:
+            self.blocked_until = max(self.blocked_until, self._requests[0] + 60)
+        if now < self.blocked_until:
+            raise RateLimitError(ERROR_MESSAGES["rate_limited"])
+        self._requests.append(now)
         try:
             async with self._session.get(
                 f"{BASE_URL}{path}",
                 headers={"Authorization": f"Bearer {self._api_key}"},
                 timeout=aiohttp.ClientTimeout(total=20),
+                allow_redirects=False,
             ) as response:
+                if response.status in (401, 403):
+                    code = "forbidden" if response.status == 403 else "invalid_auth"
+                    raise AuthError(ERROR_MESSAGES[code])
+                if response.status == 429:
+                    delay = response.headers.get("Retry-After", "")
+                    seconds = (
+                        int(delay) if delay.isdecimal() and len(delay) <= 8 else 60
+                    )
+                    self.blocked_until = max(
+                        self.blocked_until, monotonic() + max(60, seconds)
+                    )
+                    raise RateLimitError(ERROR_MESSAGES["rate_limited"])
                 payload = await response.json(content_type=None)
-                if response.status >= 400:
-                    error = payload.get("error", {}) if isinstance(payload, dict) else {}
-                    code = error.get("code")
+                if response.status >= 300:
+                    error = (
+                        payload.get("error", {}) if isinstance(payload, dict) else {}
+                    )
+                    code = str(error.get("code")) if isinstance(error, dict) else None
                     message = ERROR_MESSAGES.get(
-                        code, f"Teslita hat einen HTTP-Fehler {response.status} gemeldet."
+                        code,
+                        f"Teslita hat einen HTTP-Fehler {response.status} gemeldet.",
                     )
                     raise TeslitaApiError(message)
                 if not isinstance(payload, dict):
-                    raise TeslitaApiError("Teslita hat eine unerwartete Antwort gesendet.")
+                    raise TeslitaApiError(
+                        "Teslita hat eine unerwartete Antwort gesendet."
+                    )
+                if payload.get("error"):
+                    raise TeslitaApiError("Fehler in der Teslita-Antwort.")
                 return payload
-        except asyncio.TimeoutError as err:
-            raise TeslitaApiError("Zeitüberschreitung bei der Anfrage an Teslita.") from err
+        except ValueError as err:
+            raise TeslitaApiError("Ungültige JSON-Antwort von Teslita.") from err
+        except TimeoutError as err:
+            raise TeslitaApiError(
+                "Zeitüberschreitung bei der Anfrage an Teslita."
+            ) from err
         except aiohttp.ClientError as err:
             raise TeslitaApiError("Verbindung zur Teslita-API fehlgeschlagen.") from err
 
@@ -63,62 +123,100 @@ class TeslitaApi:
     async def get_vehicles(self) -> list[dict[str, Any]]:
         """Return currently connected vehicles, excluding archived vehicles."""
         response = await self._get("/vehicles")
-        data = response.get("data", [])
-        if not isinstance(data, list):
-            return []
-        return [
-            vehicle
-            for vehicle in data
-            if isinstance(vehicle, dict)
-            and vehicle.get("vin")
-            and not vehicle.get("disconnected_at")
-        ]
-
-    async def get_vehicle_state(self, vin: str) -> dict[str, Any] | None:
-        """Return only the requested vehicle values from cached telemetry."""
-        response = await self._get(f"/vehicles/{vin}/state")
         data = response.get("data")
-        if not isinstance(data, dict):
-            return None
-        return {
-            key: data.get(key)
+        if not isinstance(data, list):
+            raise TeslitaApiError("Ungültige Fahrzeugliste.")
+        vehicles = []
+        for item in data:
+            if (
+                not isinstance(item, dict)
+                or not isinstance(item.get("vin"), str)
+                or not item["vin"]
+            ):
+                raise TeslitaApiError("Ungültiger Fahrzeugeintrag.")
+            if not item.get("disconnected_at"):
+                vehicles.append(vehicle_info(item))
+        return vehicles
+
+    async def get_vehicle_state(self, vin: str) -> dict[str, Any]:
+        data = _data(await self._get(f"/vehicles/{quote(vin, safe='')}/state"))
+        result = {
+            key: data[key]
             for key in (
                 "battery_level",
-                "charging_state",
                 "charge_limit_soc",
                 "rated_range_km",
                 "odometer_km",
-                "last_signal_at",
             )
+            if _number(data.get(key)) and data[key] >= 0
         }
+        state = data.get("charging_state")
+        if (
+            isinstance(state, str)
+            and state.strip()
+            and not state.lower().endswith("unknown")
+        ):
+            result["charging_state"] = state
+        timestamp = data.get("last_signal_at")
+        if isinstance(timestamp, str):
+            try:
+                if datetime.fromisoformat(timestamp).tzinfo is not None:
+                    result["last_signal_at"] = timestamp
+            except ValueError:
+                pass
+        return result
 
-    async def get_vehicle_location(self, vin: str) -> dict[str, Any] | None:
-        """Return only position and movement state from the location response."""
-        response = await self._get(f"/vehicles/{vin}/location")
-        data = response.get("data")
-        if not isinstance(data, dict):
-            return None
+    async def get_plug(self, vin: str) -> dict[str, Any]:
+        payload = await self._get(
+            f"/vehicles/{quote(vin, safe='')}/charging/plugged-in"
+        )
+        if isinstance(payload.get("data"), bool):
+            return {"plugged_in": payload["data"]}
+        data = _data(payload)
+        value = data.get("plugged_in", payload.get("plugged_in"))
+        return {"plugged_in": value} if isinstance(value, bool) else {}
+
+    async def get_vehicle_location(self, vin: str, track: bool) -> dict[str, Any]:
+        data = _data(await self._get(f"/vehicles/{quote(vin, safe='')}/location"))
+        result = {
+            key: data[key]
+            for key in ("driving", "is_fresh")
+            if isinstance(data.get(key), bool)
+        }
+        if "last_signal_at" in data:
+            result["has_signal"] = bool(data["last_signal_at"])
+        if track:
+            lat, lon = data.get("latitude"), data.get("longitude")
+            if (
+                _number(lat)
+                and _number(lon)
+                and -90 <= lat <= 90
+                and -180 <= lon <= 180
+            ):
+                result.update(latitude=lat, longitude=lon)
+        return result
+
+    async def get_pack_health(self, vin: str) -> dict[str, Any]:
+        data = _data(await self._get(f"/vehicles/{quote(vin, safe='')}/pack-health"))
+        tires = data.get("tpms_bar")
+        if not isinstance(tires, dict):
+            return {}
         return {
-            key: data.get(key) for key in ("latitude", "longitude", "driving")
+            "tpms_bar": {
+                key: tires[key]
+                for key in ("front_left", "front_right", "rear_left", "rear_right")
+                if _number(tires.get(key))
+            }
         }
-
-    async def get_pack_health(self, vin: str) -> dict[str, Any] | None:
-        """Return tire pressure from the latest stored pack-health sample."""
-        response = await self._get(f"/vehicles/{vin}/pack-health")
-        data = response.get("data")
-        if not isinstance(data, dict):
-            return None
-        return {"tpms_bar": data.get("tpms_bar")}
 
     async def get_live_signals(self, vin: str) -> dict[str, Any]:
-        """Return only selected status and software values from live signals."""
-        response = await self._get(f"/vehicles/{vin}/live-signals")
-        data = response.get("data", response)
-        signals = data.get("signals") if isinstance(data, dict) else None
+        data = _data(await self._get(f"/vehicles/{quote(vin, safe='')}/live-signals"))
+        signals = data.get("signals", {})
         if not isinstance(signals, dict):
-            return {}
-
+            raise TeslitaApiError("Ungültige Live-Signale.")
         result: dict[str, Any] = {}
+        if isinstance(data.get("streaming"), bool):
+            result["streaming"] = data["streaming"]
         for key in (
             "Locked",
             "FdWindow",
@@ -138,5 +236,20 @@ class TeslitaApi:
                 isinstance(value, str) and value.lower().endswith("unknown")
             ):
                 continue
+            if key == "Locked" and not isinstance(value, bool):
+                continue
+            if key == "DoorState" and not isinstance(value, (dict, str)):
+                continue
+            if key != "DoorState" and not isinstance(value, (str, bool, int, float)):
+                continue
             result[key] = value
         return result
+
+
+def vehicle_info(item: dict[str, Any]) -> dict[str, str]:
+    """Nur die für die Geräteanzeige benötigten Fahrzeugdaten speichern."""
+    return {
+        key: item[key]
+        for key in ("vin", "model", "custom_name", "display_name")
+        if isinstance(item.get(key), str) and item[key]
+    }

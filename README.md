@@ -24,21 +24,50 @@ Bei der Einrichtung wird ein Teslita-API-Schlüssel mit der Berechtigung "Daten 
 Die Integration stellt folgende Daten bereit:
 
 - Batteriestand
-- Ladestatus und Ladelimit
+- Ladestatus, Ladelimit und angeschlossenes Ladekabel
 - Reichweite und Kilometerstand
 - Installierte Softwareversion
 - Klimastatus mit Lüftung, Vorklimatisierung und Überhitzungsschutz
 - Reifendrücke in bar
 - Tür- und Kofferraumzustände, Verriegelung, Fensterzustände und Wächter-Modus
 - Standort als Geräte-Tracker
-- Bewegungsstatus als Binärsensor
-- Zeitpunkt des letzten Signals
+- Fahrzeugstatus
+- API-Verbindung, Datenübertragung und Zeitpunkt des letzten Signals
 
-Die Integration liest Teslitas gespeicherte Telemetrie aus. Sie weckt oder steuert das Fahrzeug nicht. Bei API-Ausfällen oder fehlenden Einzelwerten zeigt sie den letzten bekannten Wert an; die Werte können dadurch veraltet sein.
+Die Integration liest gespeicherte Fahrzeugdaten. Sie weckt oder steuert das Fahrzeug nicht.
 
-## Abfrageintervall
+## Fahrzeugstatus
 
-Das Intervall ist in den Optionen der Integration einstellbar. Standardmäßig werden Daten alle 300 Sekunden abgerufen; möglich sind 60 bis 3600 Sekunden. Teslita dokumentiert ein Limit von 120 Anfragen pro Minute und API-Schlüssel. Dieses Limit teilen sich alle Anwendungen, die denselben Schlüssel verwenden.
+Ab Version 1.3.0 ersetzt **Fahrzeugstatus** den Binärsensor **Fahrzeug bewegt sich**. Passe bestehende Automationen und Dashboard-Karten an. Für eine Fahrt prüfst du den neuen Sensor auf den Zustand `Fährt`.
+
+| Anzeige | Bedeutung |
+| --- | --- |
+| Fährt | Teslita meldet Fahrt. Auch bei eingelegter Fahrstufe kann das Fahrzeug kurz stillstehen. |
+| Steht | Keine Fahrt gemeldet und das letzte Signal ist höchstens fünf Minuten alt. |
+| Ruht | Das letzte Signal ist älter als fünf Minuten und Teslita meldet noch eine laufende Übertragung. |
+| Schläft vermutlich | Das Fahrzeug meldet keine Fahrt und seit mindestens zehn Minuten sind keine Daten eingegangen. |
+
+Der Schlafzustand ist eine Schätzung. Auch eine unterbrochene Mobilfunkverbindung kann dazu führen. Fehlen die erforderlichen Angaben, bleibt der Status unbekannt oder ist nicht verfügbar.
+
+## Einstellungen
+
+Unter **Einstellungen → Geräte & Dienste → Teslita** kannst du die Integration konfigurieren.
+
+- **Abfrageintervall** – Standard sind 300 Sekunden, einstellbar von 60 bis 3600 Sekunden.
+- **Dynamisches Abfrageintervall** – Auf Wunsch aktualisiert die Integration alle ausgewählten Fahrzeuge alle 60 Sekunden, sobald sie eine Fahrt, einen Ladevorgang oder eine Vorklimatisierung erkennt. Bis zur Erkennung gilt das normale Intervall.
+- **Standort erfassen** – Beim Ausschalten entfernt die Integration den Tracker und die Koordinaten aus ihrem Cache. Teslita liefert die Position zusammen mit dem Fahrstatus. Die Integration verwirft die Koordinaten dann sofort. Bereits gespeicherte Verlaufsdaten unterliegen den Recorder-Einstellungen.
+- **Letzte bekannte Werte anzeigen** – Bei Verbindungsproblemen bleiben Messwerte standardmäßig sichtbar und können veraltet sein. Schaltest du die Option aus, sind betroffene Entitäten während des Ausfalls nicht verfügbar. Fahrzeugstatus und Datenübertragung verwenden nur aktuelle Abfragen.
+- **Fahrzeuge** – Bei mehreren Fahrzeugen kannst du eine Auswahl treffen. Sind alle ausgewählt, werden neue Fahrzeuge automatisch eingebunden. Die Fahrzeugliste wird beim Start und alle sechs Stunden aktualisiert.
+
+Pro ausgewähltem Fahrzeug erfolgen fünf Leseanfragen je Abfrage. Das Standardlimit von [Teslita](https://docs.teslita.com/) beträgt 120 Anfragen pro Minute und API-Schlüssel. Bei Ausfällen oder erreichtem Limit verlängert die Integration die Wartezeit automatisch.
+
+## Diagnose
+
+**API-Verbindung** zeigt, ob mindestens eine Fahrzeugabfrage erfolgreich war. **Fahrzeug sendet Daten** zeigt, ob Teslita in den letzten zehn Minuten Daten empfangen hat. Der zusätzliche Sensor **Letzte erfolgreiche Abfrage** erfasst den letzten vollständig erfolgreichen Abruf für das Fahrzeug. Du kannst ihn bei Bedarf in der Entitätenliste aktivieren.
+
+## API-Schlüssel ändern
+
+Wähle im Menü des Teslita-Eintrags **Neu konfigurieren** und gib einen neuen Schlüssel für dasselbe Konto ein. Bei ungültigem Schlüssel fordert Home Assistant dich zur erneuten Anmeldung auf.
 
 ## API-Schlüssel entfernen
 

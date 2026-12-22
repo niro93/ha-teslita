@@ -3,30 +3,61 @@
     "step": {
       "user": {
         "title": "Teslita verbinden",
-        "description": "Gib einen Teslita-API-Schlüssel mit Leseberechtigung (read) ein. Der Schlüssel wird in Home Assistant gespeichert und nicht protokolliert.",
+        "description": "Gib einen Teslita-API-Schlüssel mit der Berechtigung „Daten lesen“ ein.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      },
+      "reconfigure": {
+        "title": "API-Schlüssel ändern",
+        "description": "Gib einen neuen Schlüssel für dasselbe Teslita-Konto ein.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Teslita erneut verbinden",
+        "description": "Prüfe die Berechtigung „Daten lesen“ oder gib einen neuen API-Schlüssel für dasselbe Konto ein.",
         "data": {
           "api_key": "API-Schlüssel"
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zu Teslita fehlgeschlagen oder der API-Schlüssel ist ungültig.",
-      "invalid_auth": "Der API-Schlüssel benötigt die Leseberechtigung (read).",
-      "no_vehicles": "Für dieses Teslita-Konto sind keine aktiven Fahrzeuge verfügbar."
+      "cannot_connect": "Verbindung zu Teslita fehlgeschlagen.",
+      "invalid_auth": "Der API-Schlüssel ist ungültig oder hat keine Leseberechtigung.",
+      "missing_read": "Der Schlüssel benötigt die Berechtigung „Daten lesen“.",
+      "wrong_account": "Dieser Schlüssel gehört zu einem anderen Teslita-Konto.",
+      "no_vehicles": "Für dieses Konto sind keine aktiven Fahrzeuge verfügbar.",
+      "rate_limited": "Das Anfragelimit wurde erreicht. Bitte warte mindestens eine Minute."
     },
     "abort": {
-      "already_configured": "Dieses Teslita-Konto ist bereits eingerichtet."
+      "already_configured": "Dieses Teslita-Konto ist bereits eingerichtet.",
+      "reauth_successful": "Teslita ist wieder verbunden.",
+      "reconfigure_successful": "Der API-Schlüssel wurde aktualisiert.",
+      "unique_id_mismatch": "Das Konto stimmt nicht überein."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Teslita konfigurieren",
-        "description": "Lege fest, wie oft die Fahrzeugdaten aktualisiert werden. Zulässig sind 60 bis 3600 Sekunden.",
+        "description": "Intervall von 60 bis 3600 Sekunden. Bei dynamischer Abfrage wird das gesamte Konto während Fahrt, Laden oder Vorklimatisierung alle 60 Sekunden aktualisiert.",
         "data": {
-          "scan_interval": "Abfrageintervall (Sekunden)"
+          "scan_interval": "Abfrageintervall in Sekunden",
+          "dynamic_interval": "Dynamisches Abfrageintervall",
+          "track_location": "Standort erfassen",
+          "keep_last_values": "Letzte bekannte Werte bei Verbindungsproblemen anzeigen",
+          "vehicles": "Einzubindende Fahrzeuge"
+        },
+        "data_description": {
+          "track_location": "Beim Ausschalten werden der Standort-Tracker und die Koordinaten im Teslita-Cache entfernt.",
+          "vehicles": "Wenn alle Fahrzeuge ausgewählt sind, werden neue Fahrzeuge automatisch hinzugefügt."
         }
       }
+    },
+    "error": {
+      "select_vehicle": "Wähle mindestens ein Fahrzeug aus."
     }
   }
 }

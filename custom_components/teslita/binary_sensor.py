@@ -10,13 +10,14 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
 )
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, TESLITA_WEBSITE
 from .coordinator import TeslitaCoordinator
+from .entity import TeslitaEntity, watch_vehicles
+from .status import sentry_enabled
 
 
 @dataclass(frozen=True)
@@ -30,9 +31,36 @@ class TeslitaSignalDescription:
     value_type: str
     icon: str | None = None
     door_key: str | None = None
+    source: str = "live_signals"
 
 
 SIGNAL_SENSORS = (
+    TeslitaSignalDescription(
+        key="plugged_in",
+        name="Ladekabel angeschlossen",
+        signal_key="plugged_in",
+        device_class=BinarySensorDeviceClass.PLUG,
+        value_type="bool",
+        source="plug",
+    ),
+    TeslitaSignalDescription(
+        key="api_connection",
+        name="API-Verbindung",
+        signal_key="online",
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        value_type="diagnostic",
+        source="online",
+        icon="mdi:cloud-check",
+    ),
+    TeslitaSignalDescription(
+        key="streaming",
+        name="Fahrzeug sendet Daten",
+        signal_key="streaming",
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        value_type="diagnostic",
+        source="streaming",
+        icon="mdi:access-point",
+    ),
     TeslitaSignalDescription(
         key="locked",
         name="Verriegelung",
@@ -132,59 +160,23 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up movement sensors."""
-    coordinator: TeslitaCoordinator = hass.data[DOMAIN][entry.entry_id]
-    entities: list[BinarySensorEntity] = []
-    for vin in coordinator.data:
-        entities.append(TeslitaDrivingSensor(coordinator, vin))
-        entities.extend(
-            TeslitaSignalSensor(coordinator, vin, description)
+    """Den bisherigen Bewegungssensor durch den Fahrzeugstatus ersetzen."""
+    registry = er.async_get(hass)
+    for item in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if item.domain == "binary_sensor" and item.unique_id.endswith("_driving"):
+            registry.async_remove(item.entity_id)
+    watch_vehicles(
+        entry,
+        async_add_entities,
+        lambda vin: (
+            TeslitaSignalSensor(entry.runtime_data, vin, description)
             for description in SIGNAL_SENSORS
-        )
-    async_add_entities(entities)
+        ),
+    )
 
 
-class TeslitaDrivingSensor(
-    CoordinatorEntity[TeslitaCoordinator], BinarySensorEntity
-):
-    """Indicate whether Teslita reports a vehicle as driving or moving."""
-
-    _attr_has_entity_name = True
-    _attr_name = "Fahrzeug bewegt sich"
-    _attr_device_class = BinarySensorDeviceClass.MOVING
-
-    def __init__(self, coordinator: TeslitaCoordinator, vin: str) -> None:
-        """Initialize the movement sensor."""
-        super().__init__(coordinator)
-        self._vin = vin
-        vehicle = coordinator.data[vin]["vehicle"]
-        name = (
-            vehicle.get("custom_name")
-            or vehicle.get("display_name")
-            or vehicle.get("model")
-            or vin
-        )
-        self._attr_unique_id = f"{vin}_driving"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, vin)},
-            name=name,
-            manufacturer="Tesla",
-            model=vehicle.get("model"),
-            serial_number=vin,
-            configuration_url=TESLITA_WEBSITE,
-        )
-
-    @property
-    def is_on(self) -> bool | None:
-        """Return Teslita's cached movement flag, when available."""
-        location = self.coordinator.data.get(self._vin, {}).get("location") or {}
-        return location.get("driving")
-
-
-class TeslitaSignalSensor(CoordinatorEntity[TeslitaCoordinator], BinarySensorEntity):
-    """Expose a selected lock, window, or sentry state from live signals."""
-
-    _attr_has_entity_name = True
+class TeslitaSignalSensor(TeslitaEntity, BinarySensorEntity):
+    """Fahrzeugsignale und Diagnose anzeigen."""
 
     def __init__(
         self,
@@ -192,36 +184,21 @@ class TeslitaSignalSensor(CoordinatorEntity[TeslitaCoordinator], BinarySensorEnt
         vin: str,
         description: TeslitaSignalDescription,
     ) -> None:
-        super().__init__(coordinator)
-        self._vin = vin
+        super().__init__(coordinator, vin, description.key, description.source)
         self._description = description
         self._attr_name = description.name
         self._attr_device_class = description.device_class
         self._attr_icon = description.icon
-        vehicle = coordinator.data[vin]["vehicle"]
-        name = (
-            vehicle.get("custom_name")
-            or vehicle.get("display_name")
-            or vehicle.get("model")
-            or vin
-        )
-        self._attr_unique_id = f"{vin}_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, vin)},
-            name=name,
-            manufacturer="Tesla",
-            model=vehicle.get("model"),
-            serial_number=vin,
-            configuration_url=TESLITA_WEBSITE,
-        )
+        if description.value_type == "diagnostic":
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
 
     @property
     def is_on(self) -> bool | None:
-        """Return the selected live signal in Home Assistant's on/off sense."""
-        live_signals = (
-            self.coordinator.data.get(self._vin, {}).get("live_signals") or {}
-        )
-        value = live_signals.get(self._description.signal_key)
+        if self._description.value_type == "diagnostic":
+            return self.vehicle_data.get(self._description.signal_key)
+        value = self.vehicle_data.get(self.source, {}).get(self._description.signal_key)
+        if self._description.value_type == "bool":
+            return value
         if value is None:
             return None
         if self._description.value_type == "locked":
@@ -232,7 +209,7 @@ class TeslitaSignalSensor(CoordinatorEntity[TeslitaCoordinator], BinarySensorEnt
             if self._description.door_key is None:
                 return None
             return _door_is_open(value, self._description.door_key)
-        return _sentry_mode_is_enabled(value)
+        return sentry_enabled(value)
 
 
 def _window_is_open(value: Any) -> bool | None:
@@ -240,11 +217,12 @@ def _window_is_open(value: Any) -> bool | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        return {1: False, 2: True, 3: True}.get(int(value))
+        return {1: False, 2: True, 3: True}.get(value)
     normalized = str(value).lower().replace("_", "")
-    if normalized.endswith("closed"):
+    mode = normalized.removeprefix("windowstate")
+    if mode == "closed":
         return False
-    if "open" in normalized:
+    if mode in {"open", "opened", "partiallyopen", "partiallyopened"}:
         return True
     return None
 
@@ -270,15 +248,3 @@ def _door_is_open(value: Any, door_key: str) -> bool | None:
         if open_doors and open_doors <= known_doors:
             return door_key in open_doors
     return None
-
-
-def _sentry_mode_is_enabled(value: Any) -> bool | None:
-    """Treat every known Sentry state except off as enabled."""
-    if isinstance(value, bool):
-        return value
-    normalized = str(value).lower().replace("_", "")
-    if normalized.endswith("off"):
-        return False
-    if normalized.endswith("unknown"):
-        return None
-    return True
