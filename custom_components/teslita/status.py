@@ -13,7 +13,7 @@ def vehicle_status(fresh: dict) -> str | None:
         return "Steht"
     if recent is False and driving is False and location.get("has_signal") is not False:
         if streaming is False:
-            return "Schläft vermutlich"
+            return "Schläft"
         if streaming is True:
             return "Ruht"
     return None
@@ -21,10 +21,23 @@ def vehicle_status(fresh: dict) -> str | None:
 
 def charging_state(fresh: dict, previous: str | None = None) -> str | None:
     """Ein fehlender Ladezustand allein sagt nichts über das Ladekabel aus."""
-    plug = fresh.get("plug", {}).get("plugged_in")
-    state = fresh.get("state", {}).get("charging_state")
+    cable = fresh.get("plug", {})
+    plug = cable.get("plugged_in")
     if plug is False:
         return "Disconnected"
+    live = fresh.get("state", {})
+    state = live.get("charging_state")
+    if state in (None, "Connected"):
+        state = cable.get("charging_state") or state
+    if state in (None, "Connected"):
+        for source in (live, cable):
+            detail = source.get("detailed_charge_state", "")
+            detail = detail.removeprefix("DetailedChargeState")
+            if detail in {
+                "Charging", "Starting", "Complete", "Stopped", "Idle", "Disconnected"
+            }:
+                state = detail
+                break
     if plug is True and (
         state == "Disconnected"
         or (state is None and previous in (None, "Disconnected"))

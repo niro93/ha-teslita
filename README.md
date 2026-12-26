@@ -47,7 +47,7 @@ Ab Version 1.3.0 ersetzt **Fahrzeugstatus** den Binärsensor **Fahrzeug bewegt s
 | Fährt | Teslita meldet Fahrt. Auch bei eingelegter Fahrstufe kann das Fahrzeug kurz stillstehen. |
 | Steht | Keine Fahrt gemeldet und das letzte Signal ist höchstens fünf Minuten alt. |
 | Ruht | Das letzte Signal ist älter als fünf Minuten und Teslita meldet noch eine laufende Übertragung. |
-| Schläft vermutlich | Das Fahrzeug meldet keine Fahrt und seit mindestens zehn Minuten sind keine Daten eingegangen. |
+| Schläft | Das Fahrzeug meldet keine Fahrt und seit mindestens zehn Minuten sind keine Daten eingegangen. |
 
 Der Schlafzustand ist eine Schätzung. Auch eine unterbrochene Mobilfunkverbindung kann dazu führen. Fehlen die erforderlichen Angaben, bleibt der Status unbekannt oder ist nicht verfügbar.
 

@@ -102,7 +102,7 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
             (True, True, True, "Fährt", 60),
             (False, True, True, "Steht", 300),
             (False, False, True, "Ruht", 300),
-            (False, False, False, "Schläft vermutlich", 300),
+            (False, False, False, "Schläft", 300),
             (None, None, False, None, 300),
         ]:
             self.payload["location"].update(driving=driving, is_fresh=recent)
@@ -176,6 +176,56 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             self.entity("charging_state").native_value, "Nicht angeschlossen"
         )
+
+    async def test_charge_from_plug(self):
+        self.setup_coordinator(dynamic_interval=True)
+        await self.poll()
+        plug = {"plugged_in": True, "is_fresh": True}
+        self.payload["charging/plugged-in"] = plug
+        for state, expected, seconds in [
+            (None, "Angeschlossen", 300),
+            ("Idle", "Bereit", 300),
+            ("Charging", "Lädt", 60),
+            ("Stopped", "Gestoppt", 300),
+            ("Charging", "Lädt", 60),
+            ("Complete", "Abgeschlossen", 300),
+        ]:
+            with self.subTest(state=state):
+                plug["charging_state"] = state
+                self.api._get.reset_mock()
+                await self.poll()
+                self.assertEqual(self.entity("charging_state").native_value, expected)
+                self.assertEqual(self.c.update_interval.total_seconds(), seconds)
+                self.assertEqual(self.api._get.await_count, len(PATHS))
+
+    async def test_charge_details(self):
+        self.payload["charging/plugged-in"] = {"plugged_in": True}
+        for source in ("state", "charging/plugged-in"):
+            with self.subTest(source=source):
+                self.setup_coordinator()
+                self.payload[source]["detailed_charge_state"] = (
+                    "DetailedChargeStateCharging"
+                )
+                await self.poll()
+                self.assertEqual(self.entity("charging_state").native_value, "Lädt")
+                del self.payload[source]["detailed_charge_state"]
+
+    async def test_charge_conflicts(self):
+        plug = {"plugged_in": True, "charging_state": "Charging", "is_fresh": False}
+        self.payload["charging/plugged-in"] = plug
+        await self.poll()
+        self.assertEqual(self.entity("charging_state").native_value, "Angeschlossen")
+        plug["is_fresh"] = True
+        self.payload["state"]["charging_state"] = "Connected"
+        await self.poll()
+        self.assertEqual(self.entity("charging_state").native_value, "Lädt")
+        self.payload["state"]["charging_state"] = "Stopped"
+        await self.poll()
+        self.assertEqual(self.entity("charging_state").native_value, "Gestoppt")
+        plug["plugged_in"] = False
+        self.payload["state"]["charging_state"] = "Charging"
+        await self.poll()
+        self.assertEqual(self.entity("charging_state").native_value, "Nicht angeschlossen")
 
     async def test_cache(self):
         first = await self.poll()

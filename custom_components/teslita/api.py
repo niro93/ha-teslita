@@ -52,6 +52,18 @@ def _number(value: Any) -> bool:
     return type(value) in (float, int) and math.isfinite(value)
 
 
+def _charge_fields(data: dict[str, Any]) -> dict[str, str]:
+    """Beide Endpunkte können denselben Ladevorgang melden."""
+    fields = {}
+    for key in ("charging_state", "detailed_charge_state"):
+        value = data.get(key)
+        if isinstance(value, str):
+            value = value.strip()
+            if value and not value.lower().endswith("unknown"):
+                fields[key] = value
+    return fields
+
+
 class TeslitaApi:
     """Read-only Teslita API client."""
 
@@ -150,13 +162,7 @@ class TeslitaApi:
             )
             if _number(data.get(key)) and data[key] >= 0
         }
-        state = data.get("charging_state")
-        if (
-            isinstance(state, str)
-            and state.strip()
-            and not state.lower().endswith("unknown")
-        ):
-            result["charging_state"] = state
+        result.update(_charge_fields(data))
         timestamp = data.get("last_signal_at")
         if isinstance(timestamp, str):
             try:
@@ -174,7 +180,12 @@ class TeslitaApi:
             return {"plugged_in": payload["data"]}
         data = _data(payload)
         value = data.get("plugged_in", payload.get("plugged_in"))
-        return {"plugged_in": value} if isinstance(value, bool) else {}
+        result: dict[str, Any] = {}
+        if data.get("is_fresh") is not False:
+            result.update(_charge_fields(data))
+        if isinstance(value, bool):
+            result["plugged_in"] = value
+        return result
 
     async def get_vehicle_location(self, vin: str, track: bool) -> dict[str, Any]:
         data = _data(await self._get(f"/vehicles/{quote(vin, safe='')}/location"))
