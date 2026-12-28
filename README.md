@@ -55,8 +55,7 @@ Der Schlafzustand ist eine Schätzung. Auch eine unterbrochene Mobilfunkverbindu
 
 Unter **Einstellungen → Geräte & Dienste → Teslita** kannst du die Integration konfigurieren.
 
-- **Abfrageintervall** – Standard sind 300 Sekunden, einstellbar von 60 bis 3600 Sekunden.
-- **Dynamisches Abfrageintervall** – Auf Wunsch aktualisiert die Integration alle ausgewählten Fahrzeuge alle 60 Sekunden, sobald sie eine Fahrt, einen Ladevorgang oder eine Vorklimatisierung erkennt. Bis zur Erkennung gilt das normale Intervall.
+- **Abfrageintervall** – Das eingestellte Intervall gilt für alle ausgewählten Fahrzeuge, auch beim Fahren, Laden und Vorklimatisieren. Standard sind 300 Sekunden, einstellbar von 60 bis 3600 Sekunden.
 - **Standort erfassen** – Beim Ausschalten entfernt die Integration den Tracker und die Koordinaten aus ihrem Cache. Teslita liefert die Position zusammen mit dem Fahrstatus. Die Integration verwirft die Koordinaten dann sofort. Bereits gespeicherte Verlaufsdaten unterliegen den Recorder-Einstellungen.
 - **Letzte bekannte Werte anzeigen** – Bei Verbindungsproblemen bleiben Messwerte standardmäßig sichtbar und können veraltet sein. Schaltest du die Option aus, sind betroffene Entitäten während des Ausfalls nicht verfügbar. Fahrzeugstatus und Datenübertragung verwenden nur aktuelle Abfragen.
 - **Fahrzeuge** – Bei mehreren Fahrzeugen kannst du eine Auswahl treffen. Sind alle ausgewählt, werden neue Fahrzeuge automatisch eingebunden. Die Fahrzeugliste wird beim Start und alle sechs Stunden aktualisiert.

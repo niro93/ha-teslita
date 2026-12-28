@@ -12,7 +12,6 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import AuthError, RateLimitError, TeslitaApi, TeslitaApiError
 from .const import (
     CONF_API_KEY,
-    CONF_DYNAMIC,
     CONF_KEEP,
     CONF_LOCATION,
     CONF_SCAN_INTERVAL,
@@ -142,7 +141,6 @@ class TeslitaOptionsFlow(OptionsFlowWithReload):
             ): vol.All(
                 vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL)
             ),
-            vol.Required(CONF_DYNAMIC, default=options.get(CONF_DYNAMIC, False)): bool,
             vol.Required(CONF_LOCATION, default=options.get(CONF_LOCATION, True)): bool,
             vol.Required(CONF_KEEP, default=options.get(CONF_KEEP, True)): bool,
         }

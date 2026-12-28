@@ -97,26 +97,27 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_status_and_polling(self):
-        self.setup_coordinator(dynamic_interval=True)
-        for driving, recent, stream, status, interval in [
-            (True, True, True, "Fährt", 60),
-            (False, True, True, "Steht", 300),
-            (False, False, True, "Ruht", 300),
-            (False, False, False, "Schläft", 300),
-            (None, None, False, None, 300),
+        # Auch eine bisher aktivierte Option darf das feste Intervall nicht ändern.
+        self.setup_coordinator(scan_interval=180, dynamic_interval=True)
+        for driving, recent, stream, status in [
+            (True, True, True, "Fährt"),
+            (False, True, True, "Steht"),
+            (False, False, True, "Ruht"),
+            (False, False, False, "Schläft"),
+            (None, None, False, None),
         ]:
             self.payload["location"].update(driving=driving, is_fresh=recent)
             self.payload["live-signals"]["streaming"] = stream
             item = await self.poll()
             self.assertEqual(item["vehicle_status"], status)
-            self.assertEqual(self.c.update_interval.total_seconds(), interval)
+            self.assertEqual(self.c.update_interval.total_seconds(), 180)
         self.assertIsNone(vehicle_status({}))
         self.payload["live-signals"] = {
             "streaming": True,
             "signals": {"HvacPower": {"value": "HvacPowerStatePrecondition"}},
         }
         await self.poll()
-        self.assertEqual(self.c.update_interval.total_seconds(), 60)
+        self.assertEqual(self.c.update_interval.total_seconds(), 180)
 
     async def test_no_signal_or_location_permission(self):
         self.setup_coordinator(track_location=False)
@@ -147,7 +148,6 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
         add.assert_not_called()
 
     async def test_charge(self):
-        self.setup_coordinator(dynamic_interval=True)
         self.payload["charging/plugged-in"] = {"plugged_in": None}
         await self.poll()
         self.assertIsNone(self.entity("charging_state").native_value)
@@ -155,7 +155,7 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
         self.payload["state"]["charging_state"] = "Charging"
         await self.poll()
         self.assertEqual(self.entity("charging_state").native_value, "Lädt")
-        self.assertEqual(self.c.update_interval.total_seconds(), 60)
+        self.assertEqual(self.c.update_interval.total_seconds(), 300)
         self.payload["state"] = {}
         self.payload["charging/plugged-in"] = None
         await self.poll()
@@ -178,24 +178,24 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_charge_from_plug(self):
-        self.setup_coordinator(dynamic_interval=True)
+        self.setup_coordinator(scan_interval=900, dynamic_interval=True)
         await self.poll()
         plug = {"plugged_in": True, "is_fresh": True}
         self.payload["charging/plugged-in"] = plug
-        for state, expected, seconds in [
-            (None, "Angeschlossen", 300),
-            ("Idle", "Bereit", 300),
-            ("Charging", "Lädt", 60),
-            ("Stopped", "Gestoppt", 300),
-            ("Charging", "Lädt", 60),
-            ("Complete", "Abgeschlossen", 300),
+        for state, expected in [
+            (None, "Angeschlossen"),
+            ("Idle", "Bereit"),
+            ("Charging", "Lädt"),
+            ("Stopped", "Gestoppt"),
+            ("Charging", "Lädt"),
+            ("Complete", "Abgeschlossen"),
         ]:
             with self.subTest(state=state):
                 plug["charging_state"] = state
                 self.api._get.reset_mock()
                 await self.poll()
                 self.assertEqual(self.entity("charging_state").native_value, expected)
-                self.assertEqual(self.c.update_interval.total_seconds(), seconds)
+                self.assertEqual(self.c.update_interval.total_seconds(), 900)
                 self.assertEqual(self.api._get.await_count, len(PATHS))
 
     async def test_charge_details(self):
@@ -313,12 +313,30 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
         defaults = schema({})
         self.assertEqual(defaults["scan_interval"], 300)
         self.assertTrue(defaults["track_location"])
-        self.assertFalse(defaults["dynamic_interval"])
+        self.assertNotIn("dynamic_interval", defaults)
         self.assertEqual(len(defaults["vehicles"]), 2)
         with self.assertRaises(config_flow.vol.Invalid):
             schema({"scan_interval": 59})
+        for seconds in (60, 3600):
+            self.assertEqual(schema({"scan_interval": seconds})["scan_interval"], seconds)
         result = await flow.async_step_init(defaults)
         self.assertNotIn("vehicles", result["data"])
+
+    async def test_legacy_interval_options(self):
+        self.setup_coordinator(scan_interval=120, dynamic_interval=True, track_location=False)
+        await self.poll()
+        flow = config_flow.TeslitaOptionsFlow()
+        flow.hass = self.hass
+        flow.handler = "test"
+        self.hass.config_entries.async_get_known_entry.return_value = self.entry
+        form = await flow.async_step_init()
+        result = await flow.async_step_init(form["data_schema"]({}))
+        self.assertNotIn("dynamic_interval", result["data"])
+        self.assertEqual(result["data"]["scan_interval"], 120)
+        self.assertFalse(result["data"]["track_location"])
+        info = await async_get_config_entry_diagnostics(self.hass, self.entry)
+        self.assertNotIn("dynamisch", info)
+        self.assertEqual(info["aktuelles_intervall"], 120)
 
     async def test_key(self):
         flow = config_flow.TeslitaConfigFlow()

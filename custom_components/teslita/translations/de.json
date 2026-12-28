@@ -42,10 +42,9 @@
     "step": {
       "init": {
         "title": "Teslita konfigurieren",
-        "description": "Intervall von 60 bis 3600 Sekunden. Bei dynamischer Abfrage wird das gesamte Konto während Fahrt, Laden oder Vorklimatisierung alle 60 Sekunden aktualisiert.",
+        "description": "Wähle ein festes Abfrageintervall von 60 bis 3600 Sekunden für alle ausgewählten Fahrzeuge.",
         "data": {
           "scan_interval": "Abfrageintervall in Sekunden",
-          "dynamic_interval": "Dynamisches Abfrageintervall",
           "track_location": "Standort erfassen",
           "keep_last_values": "Letzte bekannte Werte bei Verbindungsproblemen anzeigen",
           "vehicles": "Einzubindende Fahrzeuge"

@@ -42,10 +42,9 @@
     "step": {
       "init": {
         "title": "Configure Teslita",
-        "description": "Choose 60 to 3600 seconds. Dynamic polling updates the whole account every 60 seconds during driving, charging or preconditioning.",
+        "description": "Choose a fixed polling interval of 60 to 3600 seconds for all selected vehicles.",
         "data": {
           "scan_interval": "Polling interval in seconds",
-          "dynamic_interval": "Dynamic polling",
           "track_location": "Track location",
           "keep_last_values": "Show last known values during connection problems",
           "vehicles": "Vehicles to include"

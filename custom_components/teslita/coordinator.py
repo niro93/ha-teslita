@@ -17,7 +17,6 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import AuthError, TeslitaApi, TeslitaApiError, vehicle_info
 from .const import (
-    CONF_DYNAMIC,
     CONF_KEEP,
     CONF_LOCATION,
     CONF_SCAN_INTERVAL,
@@ -25,7 +24,6 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     MAX_SCAN_INTERVAL,
-    MIN_SCAN_INTERVAL,
 )
 from .status import charging_state, vehicle_status
 
@@ -63,7 +61,6 @@ class TeslitaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     ) -> None:
         self.api = api
         self.interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-        self.dynamic = entry.options.get(CONF_DYNAMIC, False)
         self.track = entry.options.get(CONF_LOCATION, True)
         self.keep = entry.options.get(CONF_KEEP, True)
         self.selection = set(entry.options.get(CONF_VEHICLES, []))
@@ -182,7 +179,6 @@ class TeslitaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         data = {}
         cache = {}
         failures = set()
-        fast = False
         reachable = False
         self.last_success = {
             vin: ts for vin, ts in self.last_success.items() if vin in active
@@ -214,22 +210,13 @@ class TeslitaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 values.setdefault("state", {})
                 values["state"] = {**values["state"], "charging_state": charge}
             cache[vin] = values
-            status = vehicle_status(fresh)
-            signals = fresh.get("live_signals", {})
-            fast |= status == "Fährt" or (
-                signals.get("streaming") is not False
-                and (
-                    charge == "Charging"
-                    or signals.get("HvacPower") == "HvacPowerStatePrecondition"
-                )
-            )
             data[vin] = {
                 **values,
                 "vehicle": vehicle,
                 "failed": failed,
-                "vehicle_status": status,
+                "vehicle_status": vehicle_status(fresh),
                 "online": bool(fresh),
-                "streaming": signals.get("streaming"),
+                "streaming": fresh.get("live_signals", {}).get("streaming"),
             }
             if vin in self.timestamp_listeners:
                 data[vin]["last_success"] = self.last_success.get(vin)
@@ -254,7 +241,7 @@ class TeslitaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 delay = max(delay, self.api.blocked_until - monotonic()) + uniform(1, 5)
         else:
             self._failures = 0
-            delay = MIN_SCAN_INTERVAL if self.dynamic and fast else self.interval
+            delay = self.interval
         self.update_interval = timedelta(seconds=delay)
         await self._save(cache)
         return data
