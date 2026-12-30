@@ -38,6 +38,12 @@ Die Integration stellt folgende Daten bereit:
 
 Die Integration liest gespeicherte Fahrzeugdaten. Sie weckt oder steuert das Fahrzeug nicht.
 
+## Seit der letzten Ladung
+
+**Letzte Ladung** zeigt das Ende des letzten Ladevorgangs in der lokalen Zeitzone an. Für den Zeitraum danach zeigt die Integration Kilometer, Fahrzeit, Fahrverbrauch, Standverbrauch und Gesamtverbrauch an. Der **Ø Fahrverbrauch seit letzter Ladung** berücksichtigt ausschließlich die beim Fahren verbrauchte Energie in kWh pro 100 km.
+
+Teslita aktualisiert den [laufenden Zeitraum](https://docs.teslita.com/de#charging-cycles) bis zum Ende der letzten abgeschlossenen Fahrt. Fehlt ein Messwert, bleibt der zugehörige Sensor unbekannt. Bei 0 km gibt es noch keinen Durchschnitt.
+
 ## Fahrzeugstatus
 
 Ab Version 1.3.0 ersetzt **Fahrzeugstatus** den Binärsensor **Fahrzeug bewegt sich**. Passe bestehende Automationen und Dashboard-Karten an. Für eine Fahrt prüfst du den neuen Sensor auf den Zustand `Fährt`.
@@ -60,7 +66,7 @@ Unter **Einstellungen → Geräte & Dienste → Teslita** kannst du die Integrat
 - **Letzte bekannte Werte anzeigen** – Bei Verbindungsproblemen bleiben Messwerte standardmäßig sichtbar und können veraltet sein. Schaltest du die Option aus, sind betroffene Entitäten während des Ausfalls nicht verfügbar. Fahrzeugstatus und Datenübertragung verwenden nur aktuelle Abfragen.
 - **Fahrzeuge** – Bei mehreren Fahrzeugen kannst du eine Auswahl treffen. Sind alle ausgewählt, werden neue Fahrzeuge automatisch eingebunden. Die Fahrzeugliste wird beim Start und alle sechs Stunden aktualisiert.
 
-Pro ausgewähltem Fahrzeug erfolgen fünf Leseanfragen je Abfrage. Das Standardlimit von [Teslita](https://docs.teslita.com/) beträgt 120 Anfragen pro Minute und API-Schlüssel. Bei Ausfällen oder erreichtem Limit verlängert die Integration die Wartezeit automatisch.
+Pro ausgewähltem Fahrzeug erfolgen sechs Leseanfragen je Abfrage. Das Standardlimit von [Teslita](https://docs.teslita.com/) beträgt 120 Anfragen pro Minute und API-Schlüssel. Bei Ausfällen oder erreichtem Limit verlängert die Integration die Wartezeit automatisch.
 
 ## Diagnose
 

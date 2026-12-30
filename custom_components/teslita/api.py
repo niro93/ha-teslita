@@ -172,6 +172,46 @@ class TeslitaApi:
                 pass
         return result
 
+    async def get_charging_cycle(self, vin: str) -> dict[str, Any]:
+        """Nur die Summen des aktuellen Zeitraums seit Ladeende übernehmen."""
+        payload = await self._get(f"/charging/cycles?vin={quote(vin, safe='')}&limit=1")
+        cycles = payload.get("data")
+        if not isinstance(cycles, list):
+            raise TeslitaApiError("Ungültige Ladezyklen.")
+        if not cycles:
+            return {}
+        cycle = cycles[0]
+        if not isinstance(cycle, dict) or cycle.get("vin", vin) != vin:
+            raise TeslitaApiError("Ungültiger Ladezyklus.")
+        # Ältere Seiten enthalten nur abgeschlossene Zeiträume.
+        if cycle.get("is_open") is False:
+            return {}
+
+        result: dict[str, Any] = {}
+        started = cycle.get("started_at")
+        if isinstance(started, str):
+            try:
+                if datetime.fromisoformat(started).tzinfo is not None:
+                    result["started_at"] = started
+            except ValueError:
+                pass
+        for key in (
+            "distance_km",
+            "driving_seconds",
+            "driving_kwh",
+            "parking_kwh",
+            "total_kwh",
+        ):
+            value = cycle.get(key)
+            if not _number(value):
+                continue
+            if key in ("distance_km", "driving_seconds") and value < 0:
+                continue
+            if key == "total_kwh" and cycle.get("partial") is True:
+                continue
+            result[key] = value
+        return result
+
     async def get_plug(self, vin: str) -> dict[str, Any]:
         payload = await self._get(
             f"/vehicles/{quote(vin, safe='')}/charging/plugged-in"

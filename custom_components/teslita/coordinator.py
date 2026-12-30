@@ -29,7 +29,7 @@ from .status import charging_state, vehicle_status
 
 _LOGGER = logging.getLogger(__name__)
 _CACHE_VERSION = 1
-SOURCES = ("state", "location", "pack_health", "live_signals", "plug")
+SOURCES = ("state", "location", "pack_health", "live_signals", "plug", "cycle")
 
 
 def _cache_key(entry_id: str) -> str:
@@ -160,6 +160,7 @@ class TeslitaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.api.get_pack_health(vin),
             self.api.get_live_signals(vin),
             self.api.get_plug(vin),
+            self.api.get_charging_cycle(vin),
             return_exceptions=True,
         )
         fresh = {}
@@ -203,6 +204,9 @@ class TeslitaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.last_success[vin] = datetime.now(UTC)
             previous = self._saved.get("data", {}).get(vin, {})
             values = _merge_last_known(previous, fresh)
+            # Bei einer gültigen Antwort nie Messwerte verschiedener Zyklen mischen.
+            if "cycle" in fresh:
+                values["cycle"] = fresh["cycle"]
             charge = charging_state(
                 fresh, previous.get("state", {}).get("charging_state")
             )

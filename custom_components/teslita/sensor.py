@@ -13,7 +13,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfLength
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfEnergy, UnitOfLength
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -66,6 +66,69 @@ SENSORS = (
         value_key="charge_limit_soc",
         native_unit_of_measurement=PERCENTAGE,
         icon="mdi:battery-charging",
+    ),
+    TeslitaSensorDescription(
+        key="last_charge",
+        name="Letzte Ladung",
+        value_key="started_at",
+        data_source="cycle",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        icon="mdi:ev-station",
+    ),
+    TeslitaSensorDescription(
+        key="cycle_distance",
+        name="Kilometer seit letzter Ladung",
+        value_key="distance_km",
+        data_source="cycle",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.KILOMETERS,
+        icon="mdi:map-marker-distance",
+    ),
+    TeslitaSensorDescription(
+        key="cycle_driving_time",
+        name="Fahrzeit seit letzter Ladung",
+        value_key="driving_seconds",
+        data_source="cycle",
+        icon="mdi:timer-outline",
+    ),
+    TeslitaSensorDescription(
+        key="cycle_driving_energy",
+        name="Fahrverbrauch seit letzter Ladung",
+        value_key="driving_kwh",
+        data_source="cycle",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        suggested_display_precision=2,
+        icon="mdi:car-electric",
+    ),
+    TeslitaSensorDescription(
+        key="cycle_parking_energy",
+        name="Standverbrauch seit letzter Ladung",
+        value_key="parking_kwh",
+        data_source="cycle",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        suggested_display_precision=2,
+        icon="mdi:parking",
+    ),
+    TeslitaSensorDescription(
+        key="cycle_total_energy",
+        name="Gesamtverbrauch seit letzter Ladung",
+        value_key="total_kwh",
+        data_source="cycle",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        suggested_display_precision=2,
+        icon="mdi:lightning-bolt",
+    ),
+    TeslitaSensorDescription(
+        key="cycle_average_driving",
+        name="Ø Fahrverbrauch seit letzter Ladung",
+        value_key="driving_kwh",
+        data_source="cycle",
+        native_unit_of_measurement="kWh/100 km",
+        suggested_display_precision=2,
+        icon="mdi:gauge",
     ),
     TeslitaSensorDescription(
         key="rated_range_km",
@@ -207,7 +270,16 @@ class TeslitaSensor(TeslitaEntity, SensorEntity):
         if self.entity_description.data_source == "pack_health":
             tpms_bar = (vehicle_data.get("pack_health") or {}).get("tpms_bar") or {}
             return tpms_bar.get(self.entity_description.value_key)
-        value = (vehicle_data.get("state") or {}).get(self.entity_description.value_key)
+        source = vehicle_data.get(self.source) or {}
+        value = source.get(self.entity_description.value_key)
+        if self.entity_description.key == "cycle_average_driving":
+            distance = source.get("distance_km")
+            if value is None or not distance:
+                return None
+            return round(value / distance * 100, 2)
+        if self.entity_description.key == "cycle_driving_time" and value is not None:
+            hours, minutes = divmod(int(value) // 60, 60)
+            return f"{hours} Std. {minutes} Min." if hours else f"{minutes} Min."
         if self.entity_description.key == "charging_state":
             return {
                 "Disconnected": "Nicht angeschlossen",

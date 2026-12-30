@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from datetime import datetime
 from time import monotonic
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -21,7 +22,9 @@ from custom_components.teslita.status import sentry_enabled, vehicle_status
 
 VIN = "EXAMPLE0123456789"
 CAR = {"vin": VIN, "model": "Model 3"}
-PATHS = ("state", "location", "pack-health", "live-signals", "charging/plugged-in")
+PATHS = (
+    "state", "location", "pack-health", "live-signals", "charging/plugged-in", "cycles"
+)
 
 
 class TeslitaTests(unittest.IsolatedAsyncioTestCase):
@@ -38,6 +41,7 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
             "pack-health": {"tpms_bar": {"front_left": 2.9}},
             "live-signals": {"streaming": True, "signals": {"Locked": {"value": True}}},
             "charging/plugged-in": {"plugged_in": False},
+            "cycles": [],
         }
         self.api = TeslitaApi(MagicMock(), "test-secret")
         self.api._get = AsyncMock(side_effect=self.reply)
@@ -60,9 +64,12 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
         self.c._store = self.cache
 
     async def reply(self, path):
-        data = self.payload[
-            "vehicles" if path == "/vehicles" else path.split("/", 3)[-1]
-        ]
+        if path.startswith("/charging/cycles?"):
+            data = self.payload["cycles"]
+        else:
+            data = self.payload[
+                "vehicles" if path == "/vehicles" else path.split("/", 3)[-1]
+            ]
         if isinstance(data, Exception):
             raise data
         return {"data": data}
@@ -226,6 +233,111 @@ class TeslitaTests(unittest.IsolatedAsyncioTestCase):
         self.payload["state"]["charging_state"] = "Charging"
         await self.poll()
         self.assertEqual(self.entity("charging_state").native_value, "Nicht angeschlossen")
+
+    async def test_cycle_sensors(self):
+        cycle = {
+            "vin": VIN,
+            "is_open": True,
+            "charge_started_at": "2026-12-28T15:06:12Z",
+            "started_at": "2026-12-28T15:41:16Z",
+            "distance_km": 96.2,
+            "driving_seconds": 6482,
+            "driving_kwh": 15.36,
+            "parking_kwh": 0.76,
+            "total_kwh": 16.12,
+            "drives": [{"place": "Privater Ort"}],
+            "stops": [{"trip_id": "123"}],
+        }
+        self.payload["cycles"] = [cycle]
+        await self.poll()
+        self.api._get.assert_any_await(f"/charging/cycles?vin={VIN}&limit=1")
+        expected = {
+            "last_charge": datetime.fromisoformat("2026-12-28T16:41:16+01:00"),
+            "cycle_distance": 96.2,
+            "cycle_driving_time": "1 Std. 48 Min.",
+            "cycle_driving_energy": 15.36,
+            "cycle_parking_energy": 0.76,
+            "cycle_total_energy": 16.12,
+            "cycle_average_driving": 15.97,
+        }
+        self.assertEqual(
+            {desc.key for desc in sensor.SENSORS if desc.data_source == "cycle"},
+            set(expected),
+        )
+        for key, value in expected.items():
+            with self.subTest(key=key):
+                entity = self.entity(key)
+                self.assertEqual(entity.native_value, value)
+                self.assertIsNone(entity.state_class)
+        self.assertEqual(
+            set(self.c._saved["data"][VIN]["cycle"]),
+            {
+                "started_at", "distance_km", "driving_seconds",
+                "driving_kwh", "parking_kwh", "total_kwh",
+            },
+        )
+        self.assertEqual(self.entity("cycle_distance").native_unit_of_measurement, "km")
+        self.assertEqual(self.entity("cycle_total_energy").native_unit_of_measurement, "kWh")
+        self.assertEqual(
+            self.entity("cycle_average_driving").native_unit_of_measurement, "kWh/100 km"
+        )
+        await self.poll()
+        self.cache.async_save.assert_awaited_once()
+
+    async def test_cycle_reset_and_partial(self):
+        self.payload["cycles"] = [
+            {"is_open": True, "distance_km": 50, "driving_kwh": 8, "total_kwh": 9}
+        ]
+        await self.poll()
+        self.assertEqual(self.entity("cycle_average_driving").native_value, 16)
+        cycle = {
+            "is_open": True,
+            "partial": True,
+            "distance_km": 0,
+            "driving_seconds": 0,
+            "driving_kwh": 0,
+            "total_kwh": None,
+        }
+        self.payload["cycles"] = [cycle]
+        await self.poll()
+        self.assertIsNone(self.entity("cycle_average_driving").native_value)
+        self.assertIsNone(self.entity("cycle_total_energy").native_value)
+        self.assertIsNone(self.entity("cycle_parking_energy").native_value)
+        self.assertEqual(self.entity("cycle_driving_time").native_value, "0 Min.")
+        cycle.update(distance_km=5, driving_kwh=None, parking_kwh=-0.04)
+        await self.poll()
+        self.assertIsNone(self.entity("cycle_average_driving").native_value)
+        self.assertEqual(self.entity("cycle_parking_energy").native_value, -0.04)
+        cycle.update(is_open=False)
+        await self.poll()
+        self.assertIsNone(self.entity("cycle_distance").native_value)
+
+    async def test_cycle_per_vehicle(self):
+        self.payload["vehicles"] = [CAR, {"vin": "SECOND"}]
+        self.payload["cycles"] = [{"vin": VIN, "is_open": True, "distance_km": 42}]
+        await self.poll()
+        self.api._get.assert_any_await("/charging/cycles?vin=SECOND&limit=1")
+        self.assertEqual(self.entity("cycle_distance").native_value, 42)
+        # Die Test-API liefert absichtlich auch für SECOND die Daten von VIN.
+        self.assertNotIn("cycle", self.c.data["SECOND"])
+        self.assertIn("cycle", self.c.data["SECOND"]["failed"])
+
+    async def test_cycle_outage(self):
+        self.payload["cycles"] = [{"is_open": True, "distance_km": 10}]
+        await self.poll()
+        self.cache.async_load.return_value = self.c._saved
+        self.setup_coordinator()
+        await self.c.async_load_cache()
+        self.payload["cycles"] = TeslitaApiError()
+        await self.poll()
+        self.assertEqual(self.entity("cycle_distance").native_value, 10)
+        self.assertTrue(self.entity("cycle_distance").available)
+        self.c.keep = False
+        self.assertFalse(self.entity("cycle_distance").available)
+        self.assertTrue(self.entity("battery_level").available)
+        self.payload["cycles"] = []
+        await self.poll()
+        self.assertIsNone(self.entity("cycle_distance").native_value)
 
     async def test_cache(self):
         first = await self.poll()
