@@ -1,6 +1,18 @@
 # Teslita für Home Assistant
 
+[![HACS – Custom](https://img.shields.io/badge/HACS-Custom-41BDF5?style=flat-square&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=niro93&repository=ha-teslita&category=integration)
+[![Aktuelles Release](https://img.shields.io/github/v/release/niro93/ha-teslita?style=flat-square&label=Release&logo=github&logoColor=white&color=2ea44f)](https://github.com/niro93/ha-teslita/releases/latest)
+[![Home Assistant ab 2026.6.0](https://img.shields.io/badge/Home%20Assistant-2026.6.0%2B-18BCF2?style=flat-square&logo=homeassistant&logoColor=white)](#installation)
+[![Python-Tests und Hassfest](https://img.shields.io/github/actions/workflow/status/niro93/ha-teslita/validate.yml?branch=main&style=flat-square&label=Tests&logo=githubactions&logoColor=white)](https://github.com/niro93/ha-teslita/actions/workflows/validate.yml)
+[![MIT-Lizenz](https://img.shields.io/badge/Lizenz-MIT-7656B5?style=flat-square)](LICENSE)
+
 Diese Integration zeigt in Home Assistant die von Teslita gespeicherten Fahrzeugdaten an. Sie fragt Fahrzeugdaten ausschließlich lesend ab und sendet keine Befehle an das Fahrzeug.
+
+<!-- ha-marketplace:exclude-start -->
+
+[![Teslita im Home Assistant Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=niro93&repository=ha-teslita&category=integration)
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Installation
 
