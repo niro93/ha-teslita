@@ -1,0 +1,783 @@
+# Teslita ab 1.4.0 · Vollständiges Dashboard für den Rohkonfigurationseditor
+# „model_3_“ in allen Entitäts-IDs durch das eigene Fahrzeugpräfix ersetzen.
+# Frontend-Erweiterungen: Button Card, Bubble Card und card-mod.
+button_card_templates:
+  home_device:
+    show_state: true
+    tap_action:
+      action: more-info
+    hold_action:
+      action: more-info
+    styles:
+      card:
+        - min-height: 86px
+        - padding: 12px 10px
+        - border-radius: 23px
+        - background: rgba(29,32,46,.78)
+        - color: '#fafaff'
+        - border: '1px solid #ffffff16'
+        - box-shadow: '0 5px 16px #0e102421'
+        - backdrop-filter: blur(18px)
+        - transition: background .22s, color .22s
+      grid:
+        - grid-template-areas: '"i n" "i s"'
+        - grid-template-columns: 38px minmax(0, 1fr)
+        - grid-template-rows: auto auto
+        - column-gap: 8px
+      img_cell:
+        - background: '#ffffff1c'
+        - border-radius: 50%
+        - width: 38px
+        - height: 38px
+      icon:
+        - width: 22px
+        - color: '#c3cfde'
+      name:
+        - justify-self: start
+        - align-self: end
+        - font-size: 14px
+        - font-weight: '600'
+        - letter-spacing: -.2px
+        - max-width: 100%
+        - white-space: normal
+        - overflow-wrap: anywhere
+        - line-height: '1.2'
+        - text-align: left
+      state:
+        - justify-self: start
+        - align-self: start
+        - font-size: 13px
+        - opacity: '.72'
+        - padding-top: 3px
+        - max-width: 100%
+        - white-space: normal
+        - overflow-wrap: anywhere
+        - line-height: '1.2'
+        - text-align: left
+    state_display: |-
+      [[[
+        if (!entity || ['unknown','unavailable'].includes(entity.state)) return 'Unbekannt';
+        return hass.formatEntityState(entity);
+      ]]]
+  api_row:
+    template: home_device
+    styles:
+      card:
+        - min-height: 48px
+        - padding: 6px 10px
+        - border-radius: 15px
+      grid:
+        - grid-template-areas: '"i n s"'
+        - grid-template-columns: 30px minmax(0, 1fr) auto
+        - grid-template-rows: 1fr
+        - column-gap: 7px
+      img_cell:
+        - width: 30px
+        - height: 30px
+      icon:
+        - width: 18px
+      name:
+        - align-self: center
+        - font-size: 12px
+      state:
+        - align-self: center
+        - justify-self: end
+        - padding-top: 0px
+        - font-size: 12px
+        - opacity: '0.92'
+  auto_pressure:
+    template: home_device
+    icon: mdi:car-tire-alert
+    styles:
+      icon:
+        - color: '#83c8ff'
+      img_cell:
+        - background: '#83c8ff24'
+  auto_door:
+    template: home_device
+    icon: mdi:help-circle-outline
+    styles:
+      icon:
+        - color: '#c3cfde'
+      img_cell:
+        - background: '#c3cfde24'
+    state_display: |-
+      [[[ const names = {"on":"Geöffnet","off":"Geschlossen"}; return names[entity?.state] ?? 'Unbekannt'; ]]]
+    state:
+      - value: 'on'
+        icon: mdi:car-door-lock-open
+        styles:
+          icon:
+            - color: '#ff8088'
+          img_cell:
+            - background: '#ff808824'
+      - value: 'off'
+        icon: mdi:car-door
+        styles:
+          icon:
+            - color: '#71e2ad'
+          img_cell:
+            - background: '#71e2ad24'
+  auto_window:
+    template: home_device
+    icon: mdi:help-circle-outline
+    styles:
+      icon:
+        - color: '#c3cfde'
+      img_cell:
+        - background: '#c3cfde24'
+    state_display: |-
+      [[[ const names = {"on":"Geöffnet","off":"Geschlossen"}; return names[entity?.state] ?? 'Unbekannt'; ]]]
+    state:
+      - value: 'on'
+        icon: mdi:window-open-variant
+        styles:
+          icon:
+            - color: '#ff8088'
+          img_cell:
+            - background: '#ff808824'
+      - value: 'off'
+        icon: mdi:window-closed-variant
+        styles:
+          icon:
+            - color: '#71e2ad'
+          img_cell:
+            - background: '#71e2ad24'
+title: Teslita
+views:
+  - title: Teslita
+    path: teslita
+    icon: mdi:car
+    type: sections
+    max_columns: 2
+    background: 'radial-gradient(ellipse at 2% 0%, #475c77 0%, transparent 58%), radial-gradient(ellipse at 98%
+      90%, #593952 0%, transparent 58%), #191c2d fixed'
+    sections:
+      - type: grid
+        cards:
+          - type: vertical-stack
+            grid_options:
+              columns: full
+              rows: auto
+            cards:
+              - type: custom:bubble-card
+                card_type: separator
+                name: Tesla Model 3
+                icon: mdi:car-electric
+                styles: |-
+                  .bubble-name, .bubble-icon { color: #fff !important; } .bubble-line { background: #ffffff40 !important; }
+              - type: gauge
+                entity: sensor.model_3_batteriestand
+                name: Batteriestand
+                min: 0
+                max: 100
+                needle: false
+                severity:
+                  green: 50
+                  yellow: 20
+                  red: 0
+                card_mod:
+                  style: |-
+                    ha-card {
+                      background: rgba(29,32,46,.78) !important;
+                      border: 1px solid #ffffff16;
+                      border-radius: 23px;
+                      box-shadow: 0 5px 16px #0e102421;
+                      backdrop-filter: blur(18px);
+                      --primary-text-color: #fafaff;
+                      --secondary-text-color: #cdd4e4;
+                      --ha-tile-info-primary-color: #fafaff;
+                      --ha-tile-info-secondary-color: #cdd4e4;
+                      --ha-card-header-color: #fafaff;
+                      --primary-text-color-rgb: 250,250,255;
+                      color: #fafaff;
+                      box-sizing: border-box;
+                      overflow: hidden;
+                    }
+                    ha-card { height: 184px; padding: 14px; --gauge-color: #83c8ff; --info-color: #83c8ff; }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:button-card
+                    template: home_device
+                    entity: sensor.model_3_ladestatus
+                    name: Ladestatus
+                    icon: mdi:battery-unknown
+                    styles:
+                      icon:
+                        - color: '#c3cfde'
+                      img_cell:
+                        - background: '#c3cfde24'
+                    state:
+                      - value: Nicht angeschlossen
+                        icon: mdi:ev-plug-type2
+                        styles:
+                          icon:
+                            - color: '#c3cfde'
+                          img_cell:
+                            - background: '#c3cfde24'
+                      - value: Angeschlossen
+                        icon: mdi:power-plug
+                        styles:
+                          icon:
+                            - color: '#83c8ff'
+                          img_cell:
+                            - background: '#83c8ff24'
+                      - value: Ladevorgang startet
+                        icon: mdi:battery-clock
+                        styles:
+                          icon:
+                            - color: '#83c8ff'
+                          img_cell:
+                            - background: '#83c8ff24'
+                      - value: Bereit
+                        icon: mdi:ev-station
+                        styles:
+                          icon:
+                            - color: '#83c8ff'
+                          img_cell:
+                            - background: '#83c8ff24'
+                      - value: Lädt
+                        icon: mdi:battery-charging
+                        styles:
+                          icon:
+                            - color: '#71e2ad'
+                          img_cell:
+                            - background: '#71e2ad24'
+                      - value: Abgeschlossen
+                        icon: mdi:battery-check
+                        styles:
+                          icon:
+                            - color: '#71e2ad'
+                          img_cell:
+                            - background: '#71e2ad24'
+                      - value: Gestoppt
+                        icon: mdi:pause-circle-outline
+                        styles:
+                          icon:
+                            - color: '#ffb461'
+                          img_cell:
+                            - background: '#ffb46124'
+                  - type: custom:button-card
+                    template: home_device
+                    entity: sensor.model_3_ladelimit
+                    name: Ladelimit
+                    icon: mdi:battery-charging-100
+                    styles:
+                      icon:
+                        - color: '#83c8ff'
+                      img_cell:
+                        - background: '#83c8ff24'
+                    state_display: |-
+                      [[[ const n=Number(entity?.state); return Number.isFinite(n) ? Math.round(n)+' %' : 'Unbekannt'; ]]]
+              - type: grid
+                cards:
+                  - type: custom:button-card
+                    template: home_device
+                    entity: sensor.model_3_reichweite
+                    name: Reichweite
+                    icon: mdi:map-marker-distance
+                    styles:
+                      icon:
+                        - color: '#83c8ff'
+                      img_cell:
+                        - background: '#83c8ff24'
+                  - type: custom:button-card
+                    template: home_device
+                    entity: sensor.model_3_kilometerstand
+                    name: Kilometerstand
+                    icon: mdi:speedometer
+                    styles:
+                      icon:
+                        - color: '#83c8ff'
+                      img_cell:
+                        - background: '#83c8ff24'
+                square: false
+                columns: 2
+              - type: custom:bubble-card
+                card_type: separator
+                name: Fahrzeugstatus
+                icon: mdi:shield-car
+                styles: |-
+                  .bubble-name, .bubble-icon { color: #fff !important; } .bubble-line { background: #ffffff40 !important; }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:button-card
+                    template: home_device
+                    entity: sensor.model_3_fahrzeugstatus
+                    name: Fahrzeugstatus
+                    icon: mdi:car
+                    styles:
+                      icon:
+                        - color: '#c3cfde'
+                      img_cell:
+                        - background: '#c3cfde24'
+                    update_timer: 60000
+                    state_display: |-
+                      [[[
+                        const status = entity?.state;
+                        if (!status || ['unknown','unavailable'].includes(status)) return 'Unbekannt';
+                        const start = Date.parse(entity.last_changed);
+                        const now = Date.now();
+                        if (!Number.isFinite(start) || start > now) return status;
+                        const timeZone = hass.config.time_zone;
+                        const day = new Intl.DateTimeFormat('sv-SE', { timeZone });
+                        const days = (Date.parse(day.format(now)) - Date.parse(day.format(start))) / 86400000;
+                        if (days === 1) return status + ' seit gestern';
+                        if (days > 1) return status + ' seit ' + days + ' Tagen';
+                        const time = new Intl.DateTimeFormat('de-DE', { timeZone, hour:'2-digit', minute:'2-digit' });
+                        return status + ' seit ' + time.format(start) + ' Uhr';
+                      ]]]
+                    state:
+                      - value: Fährt
+                        icon: mdi:car
+                        styles:
+                          icon:
+                            - color: '#83c8ff'
+                          img_cell:
+                            - background: '#83c8ff24'
+                      - value: Steht
+                        icon: mdi:car-brake-parking
+                        styles:
+                          icon:
+                            - color: '#71e2ad'
+                          img_cell:
+                            - background: '#71e2ad24'
+                      - value: Ruht
+                        icon: mdi:power-sleep
+                        styles:
+                          icon:
+                            - color: '#c7a2ff'
+                          img_cell:
+                            - background: '#c7a2ff24'
+                      - value: Schläft
+                        icon: mdi:sleep
+                        styles:
+                          icon:
+                            - color: '#c7a2ff'
+                          img_cell:
+                            - background: '#c7a2ff24'
+                  - type: custom:button-card
+                    template: home_device
+                    entity: binary_sensor.model_3_verriegelung
+                    name: Verriegelung
+                    icon: mdi:help-circle-outline
+                    styles:
+                      icon:
+                        - color: '#c3cfde'
+                      img_cell:
+                        - background: '#c3cfde24'
+                    state_display: |-
+                      [[[ const names = {"on":"Entriegelt","off":"Verriegelt"}; return names[entity?.state] ?? 'Unbekannt'; ]]]
+                    state:
+                      - value: 'on'
+                        icon: mdi:lock-open-variant
+                        styles:
+                          icon:
+                            - color: '#ff8088'
+                          img_cell:
+                            - background: '#ff808824'
+                      - value: 'off'
+                        icon: mdi:lock
+                        styles:
+                          icon:
+                            - color: '#71e2ad'
+                          img_cell:
+                            - background: '#71e2ad24'
+                  - type: custom:button-card
+                    template: home_device
+                    entity: sensor.model_3_klimastatus
+                    name: Klima
+                    icon: mdi:fan
+                    styles:
+                      icon:
+                        - color: '#c3cfde'
+                      img_cell:
+                        - background: '#c3cfde24'
+                    state:
+                      - value: Aus
+                        icon: mdi:fan-off
+                        styles:
+                          icon:
+                            - color: '#c3cfde'
+                          img_cell:
+                            - background: '#c3cfde24'
+                      - value: Läuft
+                        icon: mdi:fan
+                        styles:
+                          icon:
+                            - color: '#83c8ff'
+                          img_cell:
+                            - background: '#83c8ff24'
+                      - value: Vorklimatisierung
+                        icon: mdi:car-defrost-front
+                        styles:
+                          icon:
+                            - color: '#83c8ff'
+                          img_cell:
+                            - background: '#83c8ff24'
+                      - value: Überhitzungsschutz aktiv
+                        icon: mdi:thermometer-alert
+                        styles:
+                          icon:
+                            - color: '#ffb461'
+                          img_cell:
+                            - background: '#ffb46124'
+                  - type: custom:button-card
+                    template: home_device
+                    entity: binary_sensor.model_3_wachter_modus
+                    name: Wächter-Modus
+                    icon: mdi:help-circle-outline
+                    styles:
+                      icon:
+                        - color: '#c3cfde'
+                      img_cell:
+                        - background: '#c3cfde24'
+                    state_display: |-
+                      [[[ const names = {"on":"Aktiviert","off":"Deaktiviert"}; return names[entity?.state] ?? 'Unbekannt'; ]]]
+                    state:
+                      - value: 'on'
+                        icon: mdi:shield
+                        styles:
+                          icon:
+                            - color: '#71e2ad'
+                          img_cell:
+                            - background: '#71e2ad24'
+                      - value: 'off'
+                        icon: mdi:shield-off-outline
+                        styles:
+                          icon:
+                            - color: '#c3cfde'
+                          img_cell:
+                            - background: '#c3cfde24'
+              - type: custom:button-card
+                template: home_device
+                entity: sensor.model_3_softwareversion
+                name: Softwareversion
+                icon: mdi:chip
+                styles:
+                  icon:
+                    - color: '#83c8ff'
+                  img_cell:
+                    - background: '#83c8ff24'
+              - type: custom:bubble-card
+                card_type: separator
+                name: Seit letzter Ladung
+                icon: mdi:battery-charging-80
+                styles: |-
+                  .bubble-name, .bubble-icon { color: #fff !important; } .bubble-line { background: #ffffff40 !important; }
+              - type: custom:button-card
+                template: home_device
+                entity: sensor.model_3_letzte_ladung
+                name: Letzte Ladung
+                icon: mdi:ev-station
+                styles:
+                  icon:
+                    - color: '#71e2ad'
+                  img_cell:
+                    - background: '#71e2ad24'
+                state_display: |-
+                  [[[
+                    const time = Date.parse(entity?.state);
+                    if (!Number.isFinite(time)) return 'Keine Daten';
+                    const timeZone = hass.config.time_zone;
+                    const dt = new Date(time);
+                    const day = dt.toLocaleDateString('de-DE',{timeZone,day:'2-digit',month:'2-digit',year:'numeric'});
+                    const clock = dt.toLocaleTimeString('de-DE',{timeZone,hour:'2-digit',minute:'2-digit'});
+                    return day + ' · ' + clock + ' Uhr';
+                  ]]]
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:button-card
+                    template: home_device
+                    entity: sensor.model_3_kilometer_seit_letzter_ladung
+                    name: Strecke
+                    icon: mdi:map-marker-distance
+                    styles:
+                      icon:
+                        - color: '#83c8ff'
+                      img_cell:
+                        - background: '#83c8ff24'
+                  - type: custom:button-card
+                    template: home_device
+                    entity: sensor.model_3_fahrzeit_seit_letzter_ladung
+                    name: Fahrzeit
+                    icon: mdi:timer-outline
+                    styles:
+                      icon:
+                        - color: '#c7a2ff'
+                      img_cell:
+                        - background: '#c7a2ff24'
+                  - type: custom:button-card
+                    template: home_device
+                    entity: sensor.model_3_fahrverbrauch_seit_letzter_ladung
+                    name: Fahrverbrauch
+                    icon: mdi:car-electric
+                    styles:
+                      icon:
+                        - color: '#71e2ad'
+                      img_cell:
+                        - background: '#71e2ad24'
+                  - type: custom:button-card
+                    template: home_device
+                    entity: sensor.model_3_standverbrauch_seit_letzter_ladung
+                    name: Standverbrauch
+                    icon: mdi:car-brake-parking
+                    styles:
+                      icon:
+                        - color: '#ffb461'
+                      img_cell:
+                        - background: '#ffb46124'
+              - type: custom:button-card
+                template: home_device
+                entity: sensor.model_3_o_fahrverbrauch_seit_letzter_ladung
+                name: Ø Fahrverbrauch
+                icon: mdi:speedometer
+                styles:
+                  icon:
+                    - color: '#70ccff'
+                  img_cell:
+                    - background: '#70ccff24'
+      - type: grid
+        cards:
+          - type: vertical-stack
+            grid_options:
+              columns: full
+              rows: auto
+            cards:
+              - type: custom:bubble-card
+                card_type: separator
+                name: Reifendruck
+                icon: mdi:tire
+                styles: |-
+                  .bubble-name, .bubble-icon { color: #fff !important; } .bubble-line { background: #ffffff40 !important; }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:button-card
+                    template: auto_pressure
+                    name: Vorne links
+                    entity: sensor.model_3_reifendruck_vorne_links
+                  - type: custom:button-card
+                    template: auto_pressure
+                    name: Vorne rechts
+                    entity: sensor.model_3_reifendruck_vorne_rechts
+                  - type: custom:button-card
+                    template: auto_pressure
+                    name: Hinten links
+                    entity: sensor.model_3_reifendruck_hinten_links
+                  - type: custom:button-card
+                    template: auto_pressure
+                    name: Hinten rechts
+                    entity: sensor.model_3_reifendruck_hinten_rechts
+              - type: custom:bubble-card
+                card_type: separator
+                name: Türen
+                icon: mdi:car-door
+                styles: |-
+                  .bubble-name, .bubble-icon { color: #fff !important; } .bubble-line { background: #ffffff40 !important; }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:button-card
+                    template: auto_door
+                    entity: binary_sensor.model_3_tur_fahrerseite_vorne
+                    name: Vorne links
+                  - type: custom:button-card
+                    template: auto_door
+                    entity: binary_sensor.model_3_tur_beifahrerseite_vorne
+                    name: Vorne rechts
+                  - type: custom:button-card
+                    template: auto_door
+                    entity: binary_sensor.model_3_tur_fahrerseite_hinten
+                    name: Hinten links
+                  - type: custom:button-card
+                    template: auto_door
+                    entity: binary_sensor.model_3_tur_beifahrerseite_hinten
+                    name: Hinten rechts
+              - type: custom:bubble-card
+                card_type: separator
+                name: Fenster
+                icon: mdi:window-closed-variant
+                styles: |-
+                  .bubble-name, .bubble-icon { color: #fff !important; } .bubble-line { background: #ffffff40 !important; }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:button-card
+                    template: auto_window
+                    entity: binary_sensor.model_3_fenster_vorne_links
+                    name: Vorne links
+                  - type: custom:button-card
+                    template: auto_window
+                    entity: binary_sensor.model_3_fenster_vorne_rechts
+                    name: Vorne rechts
+                  - type: custom:button-card
+                    template: auto_window
+                    entity: binary_sensor.model_3_fenster_hinten_links
+                    name: Hinten links
+                  - type: custom:button-card
+                    template: auto_window
+                    entity: binary_sensor.model_3_fenster_hinten_rechts
+                    name: Hinten rechts
+              - type: custom:bubble-card
+                card_type: separator
+                name: Kofferräume
+                icon: mdi:car-back
+                styles: |-
+                  .bubble-name, .bubble-icon { color: #fff !important; } .bubble-line { background: #ffffff40 !important; }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:button-card
+                    template: home_device
+                    entity: binary_sensor.model_3_frunk
+                    name: Frunk
+                    icon: mdi:car
+                    styles:
+                      icon:
+                        - color: '#c3cfde'
+                      img_cell:
+                        - background: '#c3cfde24'
+                    state_display: |-
+                      [[[ const names = {"on":"Geöffnet","off":"Geschlossen"}; return names[entity?.state] ?? 'Unbekannt'; ]]]
+                    state:
+                      - value: 'on'
+                        icon: mdi:car
+                        styles:
+                          icon:
+                            - color: '#ff8088'
+                          img_cell:
+                            - background: '#ff808824'
+                      - value: 'off'
+                        icon: mdi:car
+                        styles:
+                          icon:
+                            - color: '#71e2ad'
+                          img_cell:
+                            - background: '#71e2ad24'
+                  - type: custom:button-card
+                    template: home_device
+                    entity: binary_sensor.model_3_kofferraum
+                    name: Kofferraum
+                    icon: mdi:car-back
+                    styles:
+                      icon:
+                        - color: '#c3cfde'
+                      img_cell:
+                        - background: '#c3cfde24'
+                    state_display: |-
+                      [[[ const names = {"on":"Geöffnet","off":"Geschlossen"}; return names[entity?.state] ?? 'Unbekannt'; ]]]
+                    state:
+                      - value: 'on'
+                        icon: mdi:car-back
+                        styles:
+                          icon:
+                            - color: '#ff8088'
+                          img_cell:
+                            - background: '#ff808824'
+                      - value: 'off'
+                        icon: mdi:car-back
+                        styles:
+                          icon:
+                            - color: '#71e2ad'
+                          img_cell:
+                            - background: '#71e2ad24'
+              - type: custom:bubble-card
+                card_type: separator
+                name: Fahrzeugstandort
+                icon: mdi:map-marker-radius
+                styles: |-
+                  .bubble-name, .bubble-icon { color: #fff !important; } .bubble-line { background: #ffffff40 !important; }
+              - type: map
+                entities:
+                  - entity: device_tracker.model_3_standort
+                    name: Fahrzeug
+                default_zoom: 18
+                hours_to_show: 0
+                aspect_ratio: '16:9'
+                card_mod:
+                  style: 'ha-card {border-radius:23px;overflow:hidden;border:1px solid #ffffff16;}'
+      - type: grid
+        column_span: 2
+        cards:
+          - type: vertical-stack
+            grid_options:
+              columns: full
+              rows: auto
+            cards:
+              - type: custom:bubble-card
+                card_type: separator
+                name: Teslita-Verbindung
+                icon: mdi:car-connected
+                styles: |-
+                  .bubble-name, .bubble-icon { color: #fff !important; } .bubble-line { background: #ffffff40 !important; }
+              - type: custom:button-card
+                template: api_row
+                entity: binary_sensor.model_3_api_verbindung
+                name: API
+                icon: mdi:cloud-outline
+                state_display: |-
+                  [[[ return entity?.state === 'on' ? 'Verbunden' : entity?.state === 'off' ? 'Getrennt' : 'Unbekannt'; ]]]
+                state:
+                  - value: 'on'
+                    icon: mdi:cloud-check
+                    styles:
+                      icon:
+                        - color: '#71e2ad'
+                      img_cell:
+                        - background: '#71e2ad24'
+                  - value: 'off'
+                    icon: mdi:cloud-off-outline
+                    styles:
+                      icon:
+                        - color: '#ff8088'
+                      img_cell:
+                        - background: '#ff808824'
+              - type: custom:button-card
+                template: api_row
+                entity: binary_sensor.model_3_fahrzeug_sendet_daten
+                name: Datenstrom
+                icon: mdi:access-point
+                state_display: |-
+                  [[[ return entity?.state === 'on' ? 'Aktiv' : entity?.state === 'off' ? 'Inaktiv' : 'Unbekannt'; ]]]
+                state:
+                  - value: 'on'
+                    icon: mdi:access-point
+                    styles:
+                      icon:
+                        - color: '#83c8ff'
+                      img_cell:
+                        - background: '#83c8ff24'
+                  - value: 'off'
+                    icon: mdi:access-point-off
+                    styles:
+                      icon:
+                        - color: '#c3cfde'
+                      img_cell:
+                        - background: '#c3cfde24'
+              - type: custom:button-card
+                template: api_row
+                entity: sensor.model_3_letztes_signal
+                name: Letztes Signal
+                icon: mdi:clock-outline
+                update_timer: 60000
+                state_display: |-
+                  [[[
+                    const time = Date.parse(entity?.state);
+                    if (!Number.isFinite(time)) return 'Unbekannt';
+                    const minutes = Math.floor((Date.now() - time) / 60000);
+                    if (minutes < 1) return 'Gerade eben';
+                    const [n, unit] = minutes < 60 ? [minutes, 'minute'] :
+                      minutes < 1440 ? [Math.floor(minutes / 60), 'hour'] : [Math.floor(minutes / 1440), 'day'];
+                    return new Intl.RelativeTimeFormat('de-DE').format(-n, unit);
+                  ]]]

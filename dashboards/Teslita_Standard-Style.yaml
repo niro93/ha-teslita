@@ -1,0 +1,326 @@
+# Teslita ab 1.4.0 · Vollständiges Dashboard für den Rohkonfigurationseditor
+# „model_3_“ in allen Entitäts-IDs durch das eigene Fahrzeugpräfix ersetzen.
+# Verwendet ausschließlich integrierte Home-Assistant-Karten.
+title: Teslita
+views:
+  - title: Teslita
+    path: teslita
+    icon: mdi:car
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: vertical-stack
+            grid_options:
+              columns: full
+              rows: auto
+            cards:
+              - type: heading
+                icon: mdi:car-electric
+                heading: Tesla Model 3
+                heading_style: title
+              - type: gauge
+                entity: sensor.model_3_batteriestand
+                name: Batteriestand
+                min: 0
+                max: 100
+                needle: false
+                severity:
+                  green: 50
+                  yellow: 20
+                  red: 0
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: tile
+                    entity: sensor.model_3_ladestatus
+                    name: Ladestatus
+                    icon: mdi:ev-station
+                    vertical: true
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: sensor.model_3_ladelimit
+                    name: Ladelimit
+                    icon: mdi:battery-charging-100
+                    tap_action:
+                      action: more-info
+                    vertical: true
+              - type: grid
+                square: false
+                columns: 2
+                cards:
+                  - type: tile
+                    entity: sensor.model_3_reichweite
+                    name: Reichweite
+                    icon: mdi:map-marker-distance
+                    tap_action:
+                      action: more-info
+                    vertical: true
+                  - type: tile
+                    entity: sensor.model_3_kilometerstand
+                    name: Kilometerstand
+                    icon: mdi:speedometer
+                    vertical: true
+                    tap_action:
+                      action: more-info
+              - type: heading
+                icon: mdi:shield-car
+                heading: Fahrzeugstatus
+                heading_style: title
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: tile
+                    entity: sensor.model_3_fahrzeugstatus
+                    name: Fahrzeugstatus
+                    icon: mdi:car-electric
+                    state_content:
+                      - state
+                      - last_changed
+                    vertical: true
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: binary_sensor.model_3_verriegelung
+                    name: Verriegelung
+                    color: red
+                    tap_action:
+                      action: more-info
+                    vertical: true
+                  - type: tile
+                    entity: sensor.model_3_klimastatus
+                    name: Klima
+                    icon: mdi:fan
+                    vertical: true
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: binary_sensor.model_3_wachter_modus
+                    name: Wächter-Modus
+                    tap_action:
+                      action: more-info
+                    vertical: true
+              - type: tile
+                entity: sensor.model_3_softwareversion
+                name: Softwareversion
+                icon: mdi:chip
+                tap_action:
+                  action: more-info
+              - type: heading
+                icon: mdi:battery-charging-80
+                heading: Seit letzter Ladung
+                heading_style: title
+              - type: tile
+                entity: sensor.model_3_letzte_ladung
+                name: Letzte Ladung
+                icon: mdi:ev-station
+                tap_action:
+                  action: more-info
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: tile
+                    entity: sensor.model_3_kilometer_seit_letzter_ladung
+                    name: Strecke
+                    icon: mdi:map-marker-distance
+                    vertical: true
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: sensor.model_3_fahrzeit_seit_letzter_ladung
+                    name: Fahrzeit
+                    icon: mdi:timer-outline
+                    vertical: true
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: sensor.model_3_fahrverbrauch_seit_letzter_ladung
+                    name: Fahrverbrauch
+                    icon: mdi:car-electric
+                    vertical: true
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: sensor.model_3_standverbrauch_seit_letzter_ladung
+                    name: Standverbrauch
+                    icon: mdi:car-brake-parking
+                    vertical: true
+                    tap_action:
+                      action: more-info
+              - type: tile
+                entity: sensor.model_3_o_fahrverbrauch_seit_letzter_ladung
+                name: Ø Fahrverbrauch
+                icon: mdi:speedometer
+                tap_action:
+                  action: more-info
+      - type: grid
+        cards:
+          - type: vertical-stack
+            grid_options:
+              columns: full
+              rows: auto
+            cards:
+              - type: heading
+                icon: mdi:tire
+                heading: Reifendruck
+                heading_style: title
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: tile
+                    entity: sensor.model_3_reifendruck_vorne_links
+                    name: Vorne links
+                    icon: mdi:car-tire-alert
+                    color: blue
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: sensor.model_3_reifendruck_vorne_rechts
+                    name: Vorne rechts
+                    icon: mdi:car-tire-alert
+                    color: blue
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: sensor.model_3_reifendruck_hinten_links
+                    name: Hinten links
+                    icon: mdi:car-tire-alert
+                    color: blue
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: sensor.model_3_reifendruck_hinten_rechts
+                    name: Hinten rechts
+                    icon: mdi:car-tire-alert
+                    color: blue
+                    tap_action:
+                      action: more-info
+              - type: heading
+                icon: mdi:car-door
+                heading: Türen
+                heading_style: title
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: tile
+                    entity: binary_sensor.model_3_tur_fahrerseite_vorne
+                    name: Vorne links
+                    color: red
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: binary_sensor.model_3_tur_beifahrerseite_vorne
+                    name: Vorne rechts
+                    color: red
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: binary_sensor.model_3_tur_fahrerseite_hinten
+                    name: Hinten links
+                    color: red
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: binary_sensor.model_3_tur_beifahrerseite_hinten
+                    name: Hinten rechts
+                    color: red
+                    tap_action:
+                      action: more-info
+              - type: heading
+                icon: mdi:window-closed-variant
+                heading: Fenster
+                heading_style: title
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: tile
+                    entity: binary_sensor.model_3_fenster_vorne_links
+                    name: Vorne links
+                    color: red
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: binary_sensor.model_3_fenster_vorne_rechts
+                    name: Vorne rechts
+                    color: red
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: binary_sensor.model_3_fenster_hinten_links
+                    name: Hinten links
+                    color: red
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: binary_sensor.model_3_fenster_hinten_rechts
+                    name: Hinten rechts
+                    color: red
+                    tap_action:
+                      action: more-info
+              - type: heading
+                icon: mdi:car-back
+                heading: Kofferräume
+                heading_style: title
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: tile
+                    entity: binary_sensor.model_3_frunk
+                    name: Frunk
+                    color: red
+                    tap_action:
+                      action: more-info
+                  - type: tile
+                    entity: binary_sensor.model_3_kofferraum
+                    name: Kofferraum
+                    color: red
+                    tap_action:
+                      action: more-info
+              - type: heading
+                icon: mdi:map-marker-radius
+                heading: Fahrzeugstandort
+                heading_style: title
+              - type: map
+                entities:
+                  - entity: device_tracker.model_3_standort
+                    name: Fahrzeug
+                default_zoom: 18
+                hours_to_show: 0
+                aspect_ratio: '16:9'
+      - type: grid
+        column_span: 2
+        cards:
+          - type: vertical-stack
+            grid_options:
+              columns: full
+              rows: auto
+            cards:
+              - type: heading
+                icon: mdi:car-connected
+                heading: Teslita-Verbindung
+                heading_style: title
+              - type: tile
+                entity: binary_sensor.model_3_api_verbindung
+                name: API
+                tap_action:
+                  action: more-info
+              - type: tile
+                entity: binary_sensor.model_3_fahrzeug_sendet_daten
+                name: Datenstrom
+                tap_action:
+                  action: more-info
+              - type: tile
+                entity: sensor.model_3_letztes_signal
+                name: Letztes Signal
+                icon: mdi:clock-outline
+                tap_action:
+                  action: more-info

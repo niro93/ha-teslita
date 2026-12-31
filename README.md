@@ -38,6 +38,34 @@ Die Integration stellt folgende Daten bereit:
 
 Die Integration liest gespeicherte Fahrzeugdaten. Sie weckt oder steuert das Fahrzeug nicht.
 
+## Beispiel-Dashboards
+
+Im Ordner [dashboards](dashboards/) findest du zwei vollständige Fahrzeug-Dashboards für Teslita ab Version 1.4.0. Beide zeigen dieselben Fahrzeugdaten, den Verbrauch seit der letzten Ladung, den Standort und den Verbindungsstatus.
+
+| Vorlage | Voraussetzungen |
+| --- | --- |
+| [Teslita_Standard-Style.yaml](dashboards/Teslita_Standard-Style.yaml) | Nur Teslita und die integrierten Karten von Home Assistant |
+| [Teslita_Apple-Home-Style.yaml](dashboards/Teslita_Apple-Home-Style.yaml) | Zusätzlich die drei Frontend-Erweiterungen [Button Card](https://github.com/custom-cards/button-card), [Bubble Card](https://github.com/Clooos/Bubble-Card) und [card-mod](https://github.com/thomasloven/lovelace-card-mod) |
+
+### Dashboard einrichten
+
+1. Für die Apple-Home-Variante installiere zuerst alle drei Frontend-Erweiterungen und lade die Home-Assistant-Oberfläche neu.
+2. Öffne die gewünschte YAML-Datei auf GitHub und kopiere über **Raw** den vollständigen Inhalt.
+3. Lege unter **Einstellungen → Dashboards** ein neues, leeres Dashboard mit dem Namen **Teslita** an. Öffne es und wähle **Bearbeiten → ⋮ → Rohkonfigurationseditor**. Die Vorlage ersetzt die gesamte Konfiguration dieses Dashboards.
+4. Füge die Vorlage ein. Wenn deine Entitäts-IDs von der Vorlage abweichen, passe sie wie unten beschrieben an.
+5. Speichere das Dashboard. Wenn du **Standort erfassen** deaktiviert hast, entferne die Karte und die Überschrift „Fahrzeugstandort“.
+
+### Entitäts-IDs an dein Fahrzeug anpassen
+
+Beide Vorlagen verwenden `model_3_`. Wenn deine Entitäts-IDs dazu passen, kannst du die Vorlage unverändert verwenden. Auch bei einem Model 3 kann das Präfix je nach Fahrzeugname abweichen.
+
+1. Öffne unter **Einstellungen → Geräte & Dienste → Teslita** dein Fahrzeug. Wähle **Batteriestand** und öffne über das Zahnrad die Einstellungen der Entität.
+2. Lies die **Entitäts-ID** ab. Bei `sensor.model_y_batteriestand` ist der Teil zwischen `sensor.` und `batteriestand` das gesuchte Präfix `model_y_`.
+3. Öffne die kopierte YAML-Vorlage in einem Texteditor. Suche nach `model_3_`, gib dein Präfix einschließlich des letzten Unterstrichs als Ersatz ein und wähle **Alle ersetzen**. So werden auch die Verweise auf `binary_sensor` und `device_tracker` angepasst.
+4. Ändere bei Bedarf die Überschrift „Tesla Model 3“ und füge die angepasste YAML in den Rohkonfigurationseditor ein. Die Entitäten in Home Assistant selbst bleiben unverändert.
+
+Bei mehreren Fahrzeugen oder einzeln umbenannten Entitäten können IDs wie `sensor.model_3_batteriestand_2` vorkommen. Prüfe in diesem Fall die IDs beim gewünschten Fahrzeug und passe die betroffenen Verweise in der YAML einzeln an.
+
 ## Seit der letzten Ladung
 
 **Letzte Ladung** zeigt das Ende des letzten Ladevorgangs in der lokalen Zeitzone an. Für den Zeitraum danach zeigt die Integration Kilometer, Fahrzeit, Fahrverbrauch, Standverbrauch und Gesamtverbrauch an. Der **Ø Fahrverbrauch seit letzter Ladung** berücksichtigt ausschließlich die beim Fahren verbrauchte Energie in kWh pro 100 km.
