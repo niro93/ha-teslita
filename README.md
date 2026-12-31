@@ -4,7 +4,7 @@ Diese Integration zeigt in Home Assistant die von Teslita gespeicherten Fahrzeug
 
 ## Installation
 
-Teslita benötigt ab Version 1.3.1 mindestens Home Assistant 2026.6.0.
+Teslita benötigt Home Assistant 2026.6.0 oder neuer.
 
 ### Marketplace (Home Assistant 2026.11 und neuer)
 
@@ -40,7 +40,7 @@ Die Integration liest gespeicherte Fahrzeugdaten. Sie weckt oder steuert das Fah
 
 ## Beispiel-Dashboards
 
-Im Ordner [dashboards](dashboards/) findest du zwei vollständige Fahrzeug-Dashboards für Teslita ab Version 1.4.0. Beide zeigen dieselben Fahrzeugdaten, den Verbrauch seit der letzten Ladung, den Standort und den Verbindungsstatus.
+Im Ordner [dashboards](dashboards/) findest du zwei vollständige Fahrzeug-Dashboards für Teslita. Beide zeigen dieselben Fahrzeugdaten, den Verbrauch seit der letzten Ladung, den Standort und den Verbindungsstatus.
 
 | Vorlage | Voraussetzungen |
 | --- | --- |
@@ -73,8 +73,6 @@ Bei mehreren Fahrzeugen oder einzeln umbenannten Entitäten können IDs wie `sen
 Teslita aktualisiert den [laufenden Zeitraum](https://docs.teslita.com/de#charging-cycles) bis zum Ende der letzten abgeschlossenen Fahrt. Fehlt ein Messwert, bleibt der zugehörige Sensor unbekannt. Bei 0 km gibt es noch keinen Durchschnitt.
 
 ## Fahrzeugstatus
-
-Ab Version 1.3.0 ersetzt **Fahrzeugstatus** den Binärsensor **Fahrzeug bewegt sich**. Passe bestehende Automationen und Dashboard-Karten an. Für eine Fahrt prüfst du den neuen Sensor auf den Zustand `Fährt`.
 
 | Anzeige | Bedeutung |
 | --- | --- |
