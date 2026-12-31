@@ -51,7 +51,7 @@ Im Ordner [dashboards](dashboards/) findest du zwei vollständige Fahrzeug-Dashb
 
 1. Für die Apple-Home-Variante installiere zuerst alle drei Frontend-Erweiterungen und lade die Home-Assistant-Oberfläche neu.
 2. Öffne die gewünschte YAML-Datei auf GitHub und kopiere über **Raw** den vollständigen Inhalt.
-3. Lege unter **Einstellungen → Dashboards** ein neues, leeres Dashboard mit dem Namen **Teslita** an. Öffne es und wähle **Bearbeiten → ⋮ → Rohkonfigurationseditor**. Die Vorlage ersetzt die gesamte Konfiguration dieses Dashboards.
+3. Lege unter **Einstellungen → Dashboards** ein neues, leeres Dashboard mit dem Namen **Teslita** an. Öffne es und wähle **Bearbeiten → ⋮ → Raw-Konfigurationseditor**. Die Vorlage ersetzt die gesamte Konfiguration dieses Dashboards.
 4. Füge die Vorlage ein. Wenn deine Entitäts-IDs von der Vorlage abweichen, passe sie wie unten beschrieben an.
 5. Speichere das Dashboard. Wenn du **Standort erfassen** deaktiviert hast, entferne die Karte und die Überschrift „Fahrzeugstandort“.
 
@@ -62,7 +62,7 @@ Beide Vorlagen verwenden `model_3_`. Wenn deine Entitäts-IDs dazu passen, kanns
 1. Öffne unter **Einstellungen → Geräte & Dienste → Teslita** dein Fahrzeug. Wähle **Batteriestand** und öffne über das Zahnrad die Einstellungen der Entität.
 2. Lies die **Entitäts-ID** ab. Bei `sensor.model_y_batteriestand` ist der Teil zwischen `sensor.` und `batteriestand` das gesuchte Präfix `model_y_`.
 3. Öffne die kopierte YAML-Vorlage in einem Texteditor. Suche nach `model_3_`, gib dein Präfix einschließlich des letzten Unterstrichs als Ersatz ein und wähle **Alle ersetzen**. So werden auch die Verweise auf `binary_sensor` und `device_tracker` angepasst.
-4. Ändere bei Bedarf die Überschrift „Tesla Model 3“ und füge die angepasste YAML in den Rohkonfigurationseditor ein. Die Entitäten in Home Assistant selbst bleiben unverändert.
+4. Ändere bei Bedarf die Überschrift „Tesla Model 3“ und füge die angepasste YAML in den Raw-Konfigurationseditor ein. Die Entitäten in Home Assistant selbst bleiben unverändert.
 
 Bei mehreren Fahrzeugen oder einzeln umbenannten Entitäten können IDs wie `sensor.model_3_batteriestand_2` vorkommen. Prüfe in diesem Fall die IDs beim gewünschten Fahrzeug und passe die betroffenen Verweise in der YAML einzeln an.
 
