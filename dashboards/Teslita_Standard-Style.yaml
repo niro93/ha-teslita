@@ -78,9 +78,6 @@ views:
                     entity: sensor.model_3_fahrzeugstatus
                     name: Fahrzeugstatus
                     icon: mdi:car-electric
-                    state_content:
-                      - state
-                      - last_changed
                     vertical: true
                     tap_action:
                       action: more-info

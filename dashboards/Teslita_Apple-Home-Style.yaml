@@ -315,22 +315,6 @@ views:
                         - color: '#c3cfde'
                       img_cell:
                         - background: '#c3cfde24'
-                    update_timer: 60000
-                    state_display: |-
-                      [[[
-                        const status = entity?.state;
-                        if (!status || ['unknown','unavailable'].includes(status)) return 'Unbekannt';
-                        const start = Date.parse(entity.last_changed);
-                        const now = Date.now();
-                        if (!Number.isFinite(start) || start > now) return status;
-                        const timeZone = hass.config.time_zone;
-                        const day = new Intl.DateTimeFormat('sv-SE', { timeZone });
-                        const days = (Date.parse(day.format(now)) - Date.parse(day.format(start))) / 86400000;
-                        if (days === 1) return status + ' seit gestern';
-                        if (days > 1) return status + ' seit ' + days + ' Tagen';
-                        const time = new Intl.DateTimeFormat('de-DE', { timeZone, hour:'2-digit', minute:'2-digit' });
-                        return status + ' seit ' + time.format(start) + ' Uhr';
-                      ]]]
                     state:
                       - value: Fährt
                         icon: mdi:car
