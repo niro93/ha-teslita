@@ -18,7 +18,7 @@ views:
             cards:
               - type: heading
                 icon: mdi:car-electric
-                heading: Tesla Model 3
+                heading: Tesla
                 heading_style: title
               - type: gauge
                 entity: sensor.model_3_batteriestand

@@ -162,7 +162,7 @@ views:
             cards:
               - type: custom:bubble-card
                 card_type: separator
-                name: Tesla Model 3
+                name: Tesla
                 icon: mdi:car-electric
                 styles: |-
                   .bubble-name, .bubble-icon { color: #fff !important; } .bubble-line { background: #ffffff40 !important; }
