@@ -174,28 +174,28 @@ views:
                     entity: sensor.model_3_reifendruck_vorne_links
                     name: Vorne links
                     icon: mdi:car-tire-alert
-                    color: blue
+                    color: grey
                     tap_action:
                       action: more-info
                   - type: tile
                     entity: sensor.model_3_reifendruck_vorne_rechts
                     name: Vorne rechts
                     icon: mdi:car-tire-alert
-                    color: blue
+                    color: grey
                     tap_action:
                       action: more-info
                   - type: tile
                     entity: sensor.model_3_reifendruck_hinten_links
                     name: Hinten links
                     icon: mdi:car-tire-alert
-                    color: blue
+                    color: grey
                     tap_action:
                       action: more-info
                   - type: tile
                     entity: sensor.model_3_reifendruck_hinten_rechts
                     name: Hinten rechts
                     icon: mdi:car-tire-alert
-                    color: blue
+                    color: grey
                     tap_action:
                       action: more-info
               - type: heading

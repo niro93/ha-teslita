@@ -11,7 +11,7 @@ button_card_templates:
     styles:
       card:
         - min-height: 86px
-        - padding: 12px 10px
+        - padding: 13px
         - border-radius: 23px
         - background: rgba(29,32,46,.78)
         - color: '#fafaff'
@@ -21,16 +21,16 @@ button_card_templates:
         - transition: background .22s, color .22s
       grid:
         - grid-template-areas: '"i n" "i s"'
-        - grid-template-columns: 38px minmax(0, 1fr)
-        - grid-template-rows: auto auto
-        - column-gap: 8px
+        - grid-template-columns: 44px minmax(0, 1fr)
+        - grid-template-rows: 1fr 1fr
+        - column-gap: 9px
       img_cell:
         - background: '#ffffff1c'
         - border-radius: 50%
-        - width: 38px
-        - height: 38px
+        - width: 44px
+        - height: 44px
       icon:
-        - width: 22px
+        - width: 25px
         - color: '#c3cfde'
       name:
         - justify-self: start
@@ -74,6 +74,7 @@ button_card_templates:
       img_cell:
         - width: 30px
         - height: 30px
+        - background: '#c3cfde24'
       icon:
         - width: 18px
       name:
@@ -90,9 +91,9 @@ button_card_templates:
     icon: mdi:car-tire-alert
     styles:
       icon:
-        - color: '#83c8ff'
+        - color: '#c3cfde'
       img_cell:
-        - background: '#83c8ff24'
+        - background: '#c3cfde24'
   auto_door:
     template: home_device
     icon: mdi:help-circle-outline
@@ -733,7 +734,7 @@ views:
                 name: Datenstrom
                 icon: mdi:access-point
                 state_display: |-
-                  [[[ return entity?.state === 'on' ? 'Aktiv' : entity?.state === 'off' ? 'Inaktiv' : 'Unbekannt'; ]]]
+                  [[[ return entity?.state === 'on' ? 'Verbunden' : entity?.state === 'off' ? 'Getrennt' : 'Unbekannt'; ]]]
                 state:
                   - value: 'on'
                     icon: mdi:access-point
